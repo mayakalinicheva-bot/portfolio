@@ -36,7 +36,11 @@ window.HypothesesGraph = (() => {
       let scale=.55,tx=0,ty=0,selected=null,hovered=null,drag=null,frame=0,alpha=1,userMoved=false;
       const resize=()=>{if(!svg.clientWidth)return; if(!tx&&!ty){tx=svg.clientWidth*.52;ty=svg.clientHeight*.48}updateTransform()};
       const updateTransform=()=>{plane.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);positionCard()};
-      function positionCard(){}
+      function cardBounds(){const r=box.getBoundingClientRect(), margin=8;return {left:Math.max(0,-r.left)+margin,top:Math.max(0,-r.top)+margin,right:Math.min(r.width,innerWidth-r.left)-margin,bottom:Math.min(r.height,innerHeight-r.top)-margin}}
+      function clampCard(el){const b=cardBounds(), width=Math.max(1,b.right-b.left),height=Math.max(1,b.bottom-b.top);el.style.width=Math.min(300,width)+'px';const sc=el.querySelector('.hg-card-scroll'),header=el.querySelector('.hg-card-handle');const hh=header.offsetHeight;let x=Math.max(b.left,Math.min(parseFloat(el.style.left)||b.left,b.right-el.offsetWidth)),y=Math.max(b.top,Math.min(parseFloat(el.style.top)||b.top,b.bottom-Math.min(height,hh+40)));el.style.left=x+'px';el.style.top=y+'px';el.style.maxHeight=Math.max(1,b.bottom-y)+'px';sc.style.maxHeight=Math.max(0,Math.min(260,b.bottom-y-hh-2))+'px'}
+      function positionCard(){detail.querySelectorAll('.hg-card').forEach(clampCard)}
+      const cardObserver=new ResizeObserver(()=>{if(!host.isConnected){cardObserver.disconnect();return}positionCard()});cardObserver.observe(box);
+      window.addEventListener('scroll',()=>{if(host.isConnected)positionCard()},{passive:true});
       function emphasize(){const current=hovered||selected, linked=new Set(current?[current.id]:[]);if(current)for(const e of edges)if(e.source===current.id||e.target===current.id){linked.add(e.source);linked.add(e.target)}for(const n of nodes){n.el.classList.toggle('hg-dim',!!current&&!linked.has(n.id));n.el.classList.toggle('hg-selected',n===selected);n.el.classList.toggle('hg-hover',n===hovered)}for(const e of edges){const active=!!current&&(e.source===current.id||e.target===current.id);e.el.classList.toggle('hg-active',active);e.el.classList.toggle('hg-shared-active',active&&!!current.shared);e.el.classList.toggle('hg-dim',!!current&&!active);e.el.setAttribute('marker-end',active?(current.shared?'url(#hg-arrow-shared)':'url(#hg-arrow-active)'):'url(#hg-arrow)')}}
       function clearSelection(){selected=null;hovered=null;detail.hidden=true;detail.innerHTML='';emphasize()}
       function choose(n,center=false){selected=n;hovered=null;emphasize();if(n.type==='H'&&scale<.7){scale=.7;center=true}if(center){tx=svg.clientWidth*.43-n.x*scale;ty=svg.clientHeight*.48-n.y*scale;updateTransform()}
@@ -58,16 +62,14 @@ window.HypothesesGraph = (() => {
         if(rel.length)html+=card('Связи',rel.map(e=>'<p class="hg-relation">'+idLink(e.source)+' <span title="'+escape(relations[e.relation]||e.relation)+'">→ '+escape(e.relation)+' →</span> '+idLink(e.target,e.targetLabel||e.target)+'</p>').join(''));
         detail.innerHTML=html;detail.hidden=false;
         detail.querySelectorAll('.hg-entity-link').forEach(button=>button.onclick=()=>choose(byId.get(button.dataset.node),true));
-        let z=2;const originX=tx+n.x*scale,originY=ty+n.y*scale, cardWidth=Math.min(300,Math.max(240,box.clientWidth-24));const columnY=[Math.max(12,originY-100),Math.max(12,originY-100)];
+        let z=2;const bounds=cardBounds();
         detail.querySelectorAll('.hg-card').forEach((cardEl,index)=>{
-          const column=box.clientWidth<680?0:index%2,side=column===0?1:-1;let x=side>0?originX+n.r*scale+24:originX-n.r*scale-cardWidth-24;let y=columnY[column];
-          const boxRect=box.getBoundingClientRect(), minX=12-boxRect.left,maxX=window.innerWidth-boxRect.left-cardWidth-12;
-          x=Math.max(minX,Math.min(x,maxX));y=Math.max(12-boxRect.top,y);
-          cardEl.style.width=cardWidth+'px';cardEl.style.left=x+'px';cardEl.style.top=y+'px';cardEl.style.zIndex=String(++z);columnY[column]=y+cardEl.offsetHeight+12;
+          const width=Math.max(1,bounds.right-bounds.left),height=Math.max(1,bounds.bottom-bounds.top);const count=detail.querySelectorAll('.hg-card').length,step=Math.max(1,Math.min(30,(height-90)/Math.max(1,count-1))),col=0,row=index;
+          cardEl.style.left=(bounds.left+Math.min(col*32,Math.max(0,width-300)))+'px';cardEl.style.top=(bounds.top+row*step)+'px';cardEl.style.zIndex=String(++z);clampCard(cardEl);
           const bring=()=>{cardEl.style.zIndex=String(++z)};cardEl.addEventListener('pointerdown',bring);cardEl.addEventListener('wheel',e=>e.stopPropagation());
           const handle=cardEl.querySelector('.hg-card-handle');let moving=null;
           handle.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;e.stopPropagation();bring();moving={x:e.clientX,y:e.clientY,left:parseFloat(cardEl.style.left),top:parseFloat(cardEl.style.top)};handle.setPointerCapture(e.pointerId);cardEl.classList.add('hg-dragging')});
-          handle.addEventListener('pointermove',e=>{if(!moving)return;e.stopPropagation();cardEl.style.left=(moving.left+e.clientX-moving.x)+'px';cardEl.style.top=(moving.top+e.clientY-moving.y)+'px'});
+          handle.addEventListener('pointermove',e=>{if(!moving)return;e.stopPropagation();cardEl.style.left=(moving.left+e.clientX-moving.x)+'px';cardEl.style.top=(moving.top+e.clientY-moving.y)+'px';clampCard(cardEl)});
           const finish=()=>{moving=null;cardEl.classList.remove('hg-dragging')};handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
           cardEl.querySelector('.hg-close').onclick=()=>{cardEl.remove();if(!detail.querySelector('.hg-card'))clearSelection()};
           const scroller=cardEl.querySelector('.hg-card-scroll'),top=cardEl.querySelector('.hg-card-top');scroller.addEventListener('scroll',()=>{top.hidden=scroller.scrollTop<80});top.onclick=()=>scroller.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
