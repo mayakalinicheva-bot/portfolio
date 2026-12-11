@@ -210,3 +210,5 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;max-height:85vh
 .hg-edge.hg-shared-active{stroke:#8454ce}
 
 .hg-node.hg-blue .hg-evidence-marker{fill:#e6b520;stroke:#fff;stroke-width:2}
+
+.h05-entry{display:flex;flex-direction:column;gap:6px;padding:20px;margin:12px 0;color:inherit;text-decoration:none}.h05-entry span{color:var(--muted)}.h05-frame{display:block;width:100%;border:1px solid var(--line);border-radius:16px;background:white;margin:20px 0}.h05-chart{height:1100px}.h05-report{height:850px}@media(max-width:720px){.h05-chart{height:1250px}.h05-report{height:75vh}}
