@@ -9,6 +9,7 @@ public = root / "public"
 assets = (
     "index.html", "styles.css", "model.js", "workspace.js", "hypotheses-graph.js",
     "data/hypotheses-graph.json",
+    "assets/quant/index.html", "assets/quant/report.css", "assets/quant/report.js",
     "assets/h06-admissions/home.png", "assets/h06-admissions/application.png",
     "assets/h06-admissions/consultation.png",
     "data/matrix.json", "data/discovery.json",
