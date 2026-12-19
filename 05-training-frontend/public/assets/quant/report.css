@@ -10,3 +10,17 @@ button{color:#0066cc;background:transparent;border:1px solid #0066cc;border-radi
 /* Shared workspace language switch. */
 .report-nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 0 42px;border-bottom:1px solid #d2d2d7}.report-nav .back{display:inline-flex;width:auto;margin:0;border:0;height:auto;min-height:47px}.report-languages{display:inline-flex;flex:0 0 auto;align-items:center;padding:2px;gap:2px;background:#f5f5f7;border-radius:999px}.report-languages a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:30px;padding:0 6px;border-radius:999px;font-size:12px;line-height:1;text-decoration:none;color:#414146}.report-languages a[aria-current="true"]{background:#1d1d1f;color:#fff}.report-languages a:not([aria-current]):hover{background:#e8e8ed}.report-languages a:focus-visible{outline-offset:1px}.report-nav .back:focus-visible{outline-offset:-1px}
 @media(max-width:670px){.report-nav{margin-bottom:28px}.report-languages a{min-width:38px;min-height:34px}}@media print{.report-nav{display:none}}
+
+
+/* Keep the report's horizontal data panes scrollable without scrolling the page. */
+main{width:100%;min-width:0}
+.report-nav{gap:10px}
+.report-nav .back{min-width:0;line-height:1.35}
+.figure,.wrap,.tablewrap,.verdict{min-width:0;max-width:100%}
+.wrap,.tablewrap{overflow-x:auto;overscroll-behavior-x:contain}
+@media(max-width:400px){
+ html,body{overflow-x:clip}
+ .method,.reads,.status,.verdict p{overflow-wrap:anywhere}
+ nav.toc a{min-width:0;overflow-wrap:anywhere}
+}
+@media print{html,body{overflow-x:visible}.wrap,.tablewrap{overflow:visible}}
