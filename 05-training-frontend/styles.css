@@ -233,3 +233,14 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;max-height:85vh
 
 /* Reuse the existing drawer-close link hook in the global strip, without the rail's padding. */
 .global-strip .nav-link{padding:0;margin:0;gap:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-weight:400}.global-strip .nav-link.strip-brand{font-weight:700}.global-strip .nav-link:hover{background:transparent;color:#000}
+
+/* Locale is a utility, not a second primary action. */
+.locale-toggle{display:inline-flex;align-items:center;justify-content:center;gap:1px;flex-shrink:0;border:1px solid #d2d2d7;border-radius:999px;background:#fff;color:#515154;padding:2px;min-height:32px;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.015em;cursor:pointer}
+.locale-toggle span{display:inline-grid;place-items:center;min-height:24px;padding:0 6px;border-radius:999px}
+.locale-toggle[aria-pressed=false] [lang=ru],.locale-toggle[aria-pressed=true] [lang=en]{background:#1d1d1f;color:white}
+.locale-toggle:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
+.source-edition{display:grid;gap:6px;padding:12px 0;color:#515154;font-size:13px;line-height:1.45}
+.source-edition strong{font-size:clamp(21px,4vw,36px);line-height:1.12;letter-spacing:-.025em;color:#1d1d1f}
+.read-translation{display:block;color:#44444a;font-size:13px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.topbar-right{gap:6px}.locale-toggle{min-height:34px}.locale-toggle span{padding:0 5px}}
+@media(max-width:370px){.breadcrumbs{display:none}.locale-toggle{min-height:32px}}

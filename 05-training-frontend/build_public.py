@@ -7,12 +7,12 @@ import json
 root = Path(__file__).resolve().parent
 public = root / "public"
 assets = (
-    "index.html", "styles.css", "model.js", "workspace.js", "hypotheses-graph.js",
+    "index.html", "styles.css", "locale.js", "model.js", "workspace.js", "hypotheses-graph.js",
     "data/hypotheses-graph.json",
-    "assets/quant/index.html", "assets/quant/report.css", "assets/quant/report.js",
+    "assets/quant/index.html", "assets/quant/index-en.html", "assets/quant/locale.js", "assets/quant/report.css", "assets/quant/report.js",
     "assets/h06-admissions/home.png", "assets/h06-admissions/application.png",
     "assets/h06-admissions/consultation.png",
-    "data/matrix.json", "data/discovery.json",
+    "data/matrix.json", "data/discovery.json", "data/locales-en.json", "data/discovery-en.json",
     "data/deploy1-matrix.json", "data/qualitative-analysis.json",
 )
 public.mkdir(exist_ok=True)
