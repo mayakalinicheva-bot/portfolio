@@ -22,6 +22,13 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
     def first(q):
         search.fill(q);return rows.first.get_attribute("href",timeout=3000)
     open_search();assert rows.count()==17
+    assert not p.locator("#dialog").evaluate("d=>d.open")
+    assert p.locator("#globalSearchPanel").get_attribute("role")=="search"
+    assert p.locator(".search-launch").get_attribute("aria-expanded")=="true"
+    box=p.locator("#globalSearchPanel").bounding_box();bar=p.locator(".topbar").bounding_box()
+    assert abs(box['y']-bar['y']-bar['height'])<=2 and box['x']<2 and box['width']>=p.viewport_size['width']-2 and box['height']<p.viewport_size['height']*.66
+    assert not p.locator(".nav-veil").is_visible()
+
     # Verify both directions without changing the displayed language.
     cases=[("гиптоезы","#/hypotheses"),("doucments","#/documents"),("hypothesis tree","#/hypotheses"),("дерево гипотез","#/hypotheses"),("matirx requirements","#/matrix"),("avatar","#/matrix/PROF-01"),("Аватар","#/matrix/PROF-01"),("PROF-01","#/matrix/PROF-01"),("prof01","#/matrix/PROF-01"),("H-01","#/hypotheses?node=H-01"),("H-05","#/hypotheses?node=H-06"),("H-06","#/hypotheses?node=H-06-ADM"),("отчет","#/report"),("Sankey","assets/quant/index.html")]
     for q,url in cases:
@@ -33,10 +40,10 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,d
     search.fill("gqxyzжщэ");assert rows.count()==0 and "Совпадений нет" in p.locator("#searchStatus").inner_text()
     search.fill("avatr");assert "близкое написание" in rows.first.inner_text()
     search.fill("doucments");search.press("ArrowDown");assert search.get_attribute("aria-activedescendant")=="searchHit-0"
-    search.press("ArrowUp");search.press("Enter");p.wait_for_url("**/#/documents");assert not p.locator("#dialog").evaluate("d=>d.open")
+    search.press("ArrowUp");search.press("Enter");p.wait_for_url("**/#/documents");assert p.locator("#globalSearchPanel").is_hidden() and not p.locator("#dialog").evaluate("d=>d.open")
     # The section itself must use the same matcher, not reset focus or lose characters.
     local=p.locator('input[data-filter="q"]');local.fill("arhcitecture");assert p.locator('.document-card').count()>0 and local.evaluate("el=>el===document.activeElement")
-    open_search();search.fill("интревью");assert rows.count()>1;search.press("ArrowDown");search.press("ArrowDown");assert search.get_attribute("aria-activedescendant")=="searchHit-1";search.press("Escape");assert not p.locator("#dialog").evaluate("d=>d.open")
+    open_search();search.fill("интревью");assert rows.count()>1;search.press("ArrowDown");search.press("ArrowDown");assert search.get_attribute("aria-activedescendant")=="searchHit-1";search.press("Escape");assert p.locator("#globalSearchPanel").is_hidden() and not p.locator("#dialog").evaluate("d=>d.open")
     p.locator('[data-locale-toggle]').click();p.wait_for_function("document.documentElement.lang==='en'");open_search()
     for q,url in cases[:-1]:assert first(q)==url,(q, first(q),url)
     assert first("Sankey")=="assets/quant/index-en.html"

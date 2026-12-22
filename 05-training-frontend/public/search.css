@@ -1,8 +1,39 @@
-/* One surface, typographic ranks; use the same semantic tokens in both themes. */
-.discovery-search-status{font:inherit;font-size:.81rem;line-height:1.45;margin:1.05rem 0 .45rem;color:var(--ui-muted)}
-#searchResults{max-height:min(53vh,29rem);overflow:auto;overscroll-behavior:contain}
-#searchResults .search-result{min-width:0;align-items:flex-start}
-#searchResults .search-result>span{display:grid;min-width:0;gap:.22rem}
-#searchResults .search-result strong,#searchResults .search-result small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-#searchResults .search-result[aria-selected="true"],#searchResults .search-result:hover{background:var(--ui-surface);outline:1px solid var(--ui-line);outline-offset:-1px}
-#searchMore:not(:empty){padding-top:.6rem}
+/* A disclosure on the top bar, not a blocking modal or a second window. */
+#globalSearchPanel[hidden],#globalSearchPanel [hidden]{display:none!important}
+#globalSearchPanel{position:absolute;inset:100% 0 auto;z-index:4;width:100%;margin:0;padding:0;border:0;border-block-end:1px solid var(--ui-line);border-radius:0;background:var(--ui-canvas);color:var(--ui-fg);box-shadow:none}
+#globalSearchPanel .search-panel-inner{width:var(--content-measure);max-height:min(var(--search-max-height,60dvh),31rem);max-height:min(var(--search-max-height,60dvh),31rem,calc(100dvh - var(--p-local) - 16px));margin-inline:auto;padding:clamp(15px,2.1vw,30px) 0 clamp(12px,1.8vw,25px);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.search-panel-line{display:flex;align-items:center;gap:clamp(.65rem,1.3vw,1.18rem);min-width:0;flex:none}
+.search-panel-symbol{display:inline-flex;align-items:center;color:var(--ui-muted);flex:none}
+.search-panel-symbol svg,.search-panel-close svg{width:20px;height:20px;flex:none}
+#globalSearchPanel #globalSearch{display:block;flex:1;min-width:0;width:100%;height:auto;min-height:44px;margin:0;padding:.1em 0;outline:none;border:none;border-radius:0;box-shadow:none;background:transparent;color:var(--ui-fg);font:500 clamp(1.35rem,2.2vw,2rem)/1.16 var(--ed-face);letter-spacing:-.03em}
+#globalSearchPanel #globalSearch::placeholder{color:var(--ui-muted);opacity:1}
+#globalSearchPanel button{cursor:pointer;font-family:var(--ed-face)}
+#globalSearchPanel .search-panel-close,#globalSearchPanel .search-panel-clear{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;min-width:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--ui-muted);box-shadow:none}
+#globalSearchPanel .search-panel-clear{font-size:.875rem}
+#globalSearchPanel button:hover,#globalSearchPanel button:focus-visible{color:var(--ui-brand)}
+#globalSearchPanel :is(button,a):focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+#globalSearchPanel .discovery-search-status{flex:none;margin:clamp(.6rem,1.6vw,1.25rem) 0 .45rem;color:var(--ui-muted);font:500 .78rem/1.45 var(--ed-face)}
+#globalSearchPanel #searchResults{min-height:0;max-height:none;display:block;flex:0 1 auto;margin:0;padding:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+#globalSearchPanel #searchResults .search-result{display:flex;align-items:center;min-width:0;gap:.55rem;border:0;border-radius:3px;margin:0;padding:.48rem .5rem;background:none;color:var(--ui-fg);text-decoration:none;box-shadow:none;line-height:1.28}
+#globalSearchPanel .search-panel-line:has(#globalSearch:focus-visible) .search-panel-symbol{color:var(--ui-brand)}
+#globalSearchPanel #searchResults .search-result>span{display:grid;min-width:0;gap:.15rem}
+#globalSearchPanel #searchResults .search-result strong,#globalSearchPanel #searchResults .search-result small{white-space:normal;overflow-wrap:anywhere;margin:0;letter-spacing:-.01em}
+#globalSearchPanel #searchResults .search-result strong{font:500 .97rem/1.34 var(--ed-face)}
+#globalSearchPanel #searchResults .search-result small{color:var(--ui-muted);font:400 .78rem/1.35 var(--ed-face)}
+#globalSearchPanel[data-mode=quick] #searchResults{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--quick-rows-3),auto);grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(1.4rem,4vw,4rem)}
+#globalSearchPanel[data-mode=quick] #searchResults small{display:none}
+/* Keyboard selection is an address for Enter. Merely pointing somewhere else
+   must not create a second visually identical selected row. */
+#globalSearchPanel #searchResults .search-result[aria-selected=true]{background:var(--ui-surface);box-shadow:inset 2px 0 0 var(--ui-brand);outline:0;color:var(--ui-fg)}
+#globalSearchPanel #searchResults .search-result:hover:not([aria-selected=true]){background:transparent;color:var(--ui-brand)}
+#globalSearchPanel #searchResults .search-result:hover:not([aria-selected=true]) strong{text-decoration:underline;text-underline-offset:.2em}
+#globalSearchPanel .search-panel-line{position:relative}
+#globalSearchPanel .search-panel-line:has(#globalSearch:focus-visible)::after{content:'';position:absolute;inset:auto 0 -.16rem;height:1px;background:var(--ui-fg);pointer-events:none}
+
+#globalSearchPanel #searchMore{flex:none}
+#globalSearchPanel #searchMore:not(:empty){padding-block-start:.4rem}
+#globalSearchPanel #searchMore button{font:500 .8rem/1.4 var(--ed-face);border:0;background:none;color:var(--ui-brand);padding:.25rem .4rem}
+.search-launch[aria-expanded=true]{color:var(--ui-brand)}
+@media(max-width:700px){#globalSearchPanel[data-mode=quick] #searchResults{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--quick-rows-2),auto);gap:0 .8rem}#globalSearchPanel #searchResults .search-result{min-height:40px}}
+@media(max-width:450px){#globalSearchPanel[data-mode=quick] #searchResults{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none}#globalSearchPanel #searchResults .search-result{min-height:44px}#globalSearchPanel .search-panel-inner{padding:10px 0}.search-panel-line{gap:.6rem}#globalSearchPanel .discovery-search-status{margin:.45rem 0 .3rem}}
+@media (prefers-reduced-motion:no-preference){#globalSearchPanel:not([hidden]) .search-panel-inner{animation:search-in 150ms ease-out both}@keyframes search-in{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:none}}}

@@ -97,7 +97,25 @@ async function flush(){
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 let graphHypothesesCount = null,graphMenuNodes=[],searchGraphNodes=[];
 fetch('data/hypotheses-graph.json').then(r=>{if(!r.ok)throw Error('Graph unavailable');return r.json()}).then(data=>{searchGraphNodes=data.nodes;refreshOpenSearch();graphMenuNodes=data.nodes.filter(n=>n.type==='H');graphHypothesesCount=new Set(graphMenuNodes.map(n=>n.canonicalId||n.id)).size;if(state){if(route.kind==='researchHub')render();else nav()}}).catch(()=>{});
-const sectionGroups=[['ПРОСТРАНСТВО',['home','documents','hypotheses','research','decisions']],['Интервью',['researchHub','researchPlan','researchInterviews','researchSurveys','researchAnalysis']],['МОДЕЛЬ ПРОДУКТА',['entities','matrix','crud']],['ОРГАНИЗАЦИЯ',['tasks','report','archive','sync']]];
+const sectionGroups=[
+  ['Рабочее пространство',['home','documents','report']],
+  ['Исследования',['researchHub','researchPlan','researchInterviews','researchAnalysis','researchSurveys','research']],
+  ['Модель продукта',['hypotheses','entities','matrix','crud','decisions']],
+  ['Управление проектом',['tasks','archive','sync']]
+];
+const directoryEn=['Workspace','Research','Product model','Project management'],directoryMedia=matchMedia('(max-width:760px)');
+let directoryOpen=null,directoryRoute='';
+function syncDirectory(){
+ const mobile=directoryMedia.matches;
+ document.querySelectorAll('#navigation [data-dir-group]').forEach((group,i)=>{
+  const btn=group.querySelector('.dir-toggle'),links=group.querySelector('.dir-links'),open=(!mobile||directoryOpen===i);
+  btn.setAttribute('aria-expanded',String(open));links.hidden=!open;
+ });
+}
+directoryMedia.addEventListener('change',syncDirectory);
+const directory=document.getElementById('navigation');
+directory.addEventListener('click',e=>{const b=e.target.closest('.dir-toggle');if(!b||!directoryMedia.matches)return;const i=Number(b.dataset.group);directoryOpen=directoryOpen===i?-1:i;syncDirectory()});
+directory.addEventListener('keydown',e=>{const b=e.target.closest('.dir-toggle');if(!b||!directoryMedia.matches||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();const buttons=[...directory.querySelectorAll('.dir-toggle')],i=buttons.indexOf(b);buttons[e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowDown'?1:3))%4]?.focus()});
 // Navigation consumes real records; labels/counts may change without breaking routes.
 function sectionFlyout(kind){
   const en=L.isEnglish,txt=(ru,eng)=>en?eng:ru,routeLink=k=>[L.t(titleFor(k)),uri(k)],recordLink=(k,r)=>[L.t(displayTitle(k,r)),recordHref(k,r)];
@@ -120,18 +138,22 @@ function sectionFlyout(kind){
     add('Блоки матрицы','Requirement blocks',blocks.map(b=>[L.t(b),uri('matrix','',{block:b})]));
     add('Связанные разделы','Related sections',['entities','crud','decisions'].map(routeLink));
   }
-  return '<div class="fly-grid"><div class="fly-primary"><small>'+txt('Обзор раздела','Explore section')+'</small><a class="nav-link" href="'+uri(kind)+'">'+esc(L.t(titleFor(kind)))+icon('arrow',16)+'</a></div>'+columns.map(([label,links])=>'<section><h2>'+esc(label)+'</h2><div class="fly-list'+(links.length>8?' is-long':'')+'">'+links.map(([text,url])=>'<a class="nav-link" href="'+esc(url)+'">'+esc(text)+'</a>').join('')+'</div></section>').join('')+'</div>';
+  return '<div class="fly-grid"><div class="fly-primary"><small>'+txt('Обзор раздела','Explore section')+'</small><a class="nav-link" href="'+uri(kind)+'">'+'<span class="fly-title">'+esc(L.t(titleFor(kind)))+'</span>'+icon('arrow',20)+'</a></div>'+columns.map(([label,links])=>'<section><h2>'+esc(label)+'</h2><div class="fly-list'+(links.length>8?' is-long':'')+'">'+links.map(([text,url])=>'<a class="nav-link" href="'+esc(url)+'">'+esc(text)+'</a>').join('')+'</div></section>').join('')+'</div>';
 }
 function nav(){
   window.DiscoveryNavigation.update(sectionFlyout);
-  const item=k=>{const count=k==='hypotheses'?(graphHypothesesCount??''):M.kinds.includes(k)?alive(k).length:k==='report'?state.reportItems.filter(r=>lookup(r)&&!lookup(r).row.archived).length:k==='sync'&&cloud?proposals.filter(p=>p.status==='pending').length:'';
-    return '<a class="nav-link" href="'+uri(k)+'"'+(route.kind===k?' aria-current="page"':'')+'><span>'+esc(titleFor(k))+'</span><small>'+esc(String(count))+'</small></a>';};
-  $('#compactSections').innerHTML=['documents','researchHub','hypotheses','entities','matrix'].map(k=>'<details><summary>'+esc(L.t(titleFor(k)))+disclosureIcon()+'</summary>'+sectionFlyout(k)+'</details>').join('');
-  $('#navigation').innerHTML=sectionGroups.map(([t,ks])=>'<section><h2>'+esc(t)+'</h2>'+ks.map(item).join('')+'</section>').join('');
+  const item=(k,lead=false)=>{const count=k==='hypotheses'?(graphHypothesesCount??''):M.kinds.includes(k)?alive(k).length:k==='report'?state.reportItems.filter(r=>lookup(r)&&!lookup(r).row.archived).length:k==='sync'&&cloud?proposals.filter(p=>p.status==='pending').length:'';
+    return '<li><a class="nav-link'+(lead?' dir-lead':'')+'" href="'+uri(k)+'"'+(route.kind===k?' aria-current="page"':'')+'><span>'+esc(L.t(titleFor(k)))+'</span>'+(count!==''?'<small>'+esc(String(count))+'</small>':'')+'</a>'+(['documents','researchHub','hypotheses','entities','matrix'].includes(k)?'<button type="button" class="dir-deep" aria-expanded="false" data-dir-deep="'+k+'" aria-controls="sectionFlyout" aria-label="'+esc((L.isEnglish?'Explore subsections: ':'Открыть подразделы: ')+L.t(titleFor(k)))+'">'+icon('chevron',16)+'</button>':'')+'</li>';};
+  if(directoryRoute!==route.kind){directoryOpen=sectionGroups.findIndex(([,ks])=>ks.includes(route.kind));directoryRoute=route.kind}
+  const hadFocus=directory.contains(document.activeElement)?{hash:document.activeElement.getAttribute('href'),group:document.activeElement.dataset.group}:null;
+  directory.innerHTML=sectionGroups.map(([t,ks],i)=>{const name=esc(L.isEnglish?directoryEn[i]:t);
+    return '<section data-dir-group="'+i+'"><h2><span class="dir-desktop-name">'+name+'</span><button type="button" class="dir-toggle" aria-controls="dir-links-'+i+'" data-group="'+i+'">'+name+disclosureIcon()+'</button></h2><div class="dir-links" id="dir-links-'+i+'"><ul class="dir-primary">'+item(ks[0],true)+'</ul><ul class="dir-secondary'+(i===1?' dir-children':'')+'">'+ks.slice(1).map(k=>item(k)).join('')+'</ul></div></section>';
+  }).join('');syncDirectory();
+  if(hadFocus){const target=hadFocus.hash?directory.querySelector('[href="'+CSS.escape(hadFocus.hash)+'"]'):directory.querySelector('[data-group="'+hadFocus.group+'"]');if(target?.offsetWidth)target.focus({preventScroll:true})}
   document.querySelectorAll('.top-shortcuts .nav-link').forEach(link=>{if(link.getAttribute('href')===uri(route.kind))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 }
 function topMenu(open,restore=false){if(open)window.DiscoveryNavigation.allSections(true,restore);else window.DiscoveryNavigation.close(restore)}
-function breadcrumbs(){const row=currentRecord();$('#breadcrumbs').innerHTML='<a class="root-crumb" href="'+uri('home')+'">Рабочее пространство</a><span class="root-crumb">/</span>'+(row?'<a href="'+uri(route.kind)+'">'+titleFor(route.kind)+'</a><span>/</span><b>'+esc(M.recordTitle(route.kind,row))+'</b>':'<b>'+titleFor(route.kind)+'</b>');$('#backButton').disabled=route.kind==='home'&&!(history.state?.discoveryDepth>0)}
+function breadcrumbs(){const b=$('#backButton');if(b)b.disabled=route.kind==='home'&&!(history.state?.discoveryDepth>0)}
 let previewIdentity='';
 function render(){if(!state)return;route=parseRoute();const previewKey=route.kind+'/'+route.id+'/'+L.isEnglish+'/'+L.ready;if(previewIdentity!==previewKey){previewIdentity=previewKey;preview=Boolean(route.kind==='documents'&&route.id&&L.edition(currentRecord()));}nav();breadcrumbs();let html;const row=currentRecord();if(route.id&&M.kinds.includes(route.kind))html=row?detailView(route.kind,row):empty('Материал не найден. Он мог быть удалён из импортированной копии.',button('Вернуться к разделу','parent'));else if(route.kind==='home')html=homeView();else if(route.kind==='hypotheses')html='<div id="hypothesesGraph"></div>';else if(route.kind==='researchHub')html=researchHubView();else if(route.kind==='researchPlan')html=researchPlanView();else if(route.kind==='researchInterviews')html=researchInterviewsView();else if(route.kind==='researchAnalysis')html=qualitativeAnalysisView();else if(route.kind==='researchSurveys')html=researchSubsectionView(route.kind);else if(route.kind==='matrix')html=matrixView();else if(route.kind==='crud')html=crudView();else if(route.kind==='report')html=reportView();else if(route.kind==='archive')html=archiveView();else if(route.kind==='sync')html=syncView();else html=collectionView(route.kind);window.SectionWheel.destroy();$('#content').innerHTML=html;if(route.kind==='home')window.SectionWheel.mount($('#content .section-wheel'));if(route.kind==='hypotheses'){if(window.HypothesesGraph)window.HypothesesGraph.mount($('#hypothesesGraph'));else $('#hypothesesGraph').innerHTML='<div class="hg-loading" role="alert">Не удалось загрузить граф. Обновите страницу.</div>'}if(route.kind==='researchAnalysis'){bindQualitativeTypography($('#content .qa-page'));initQualitativePanels();}}
 
@@ -234,15 +256,19 @@ function newResearchRecord(format){const now=new Date().toISOString(),row={id:cr
 
 function resourceRow(kind,row,extra=''){return '<div class="resource-row"><a href="'+recordHref(kind,row)+'"><span class="resource-text"><strong>'+esc(displayTitle(kind,row))+'</strong><small>'+esc(row.category||M.config[kind].singular)+' · '+dateLabel(row.updatedAt)+'</small></span></a>'+extra+'</div>'}
 function homeView(){
-  const scope=alive('documents').find(d=>d.source==='01-discovery/project-scope.md');
-  const docs=[...alive('documents')].sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
-  if(scope){docs.splice(docs.indexOf(scope),1);docs.unshift(scope)}
-  const tasks=alive('tasks'),done=tasks.filter(t=>t.status==='Готово').length;
-  const workspaceSummary=heading('Твоё пространство Discovery','От первого вопроса до обоснованного продуктового решения.',button('Основной отчёт '+icon('arrow'),'report',''), 'PORTFOLIO / WORKSPACE');
+  const en=L.isEnglish,t=(ru,eng)=>en?eng:ru;
+  const scope=alive('documents').find(d=>d.id==='source-01-discovery--project-scope'||d.source==='01-discovery/project-scope.md');
+  const scopeLink=scope?[t('Рамка проекта','Project scope'),recordHref('documents',scope)]:[t('Документы проекта','Project documents'),uri('documents')];
+  const quant=en?'assets/quant/index-en.html':'assets/quant/index.html';
+  const next=[
+    {title:t('Обсудить результаты опросов','Discuss the survey findings'),body:t('Сопоставить ответы двух групп студентов по восьми гипотезам и отметить, что ещё предстоит проверить после запуска платформы.','Compare the two student groups’ responses across eight hypotheses and identify what still needs to be tested after launch.'),links:[[t('Количественный отчёт','Survey report'),quant]]},
+    {title:t('Согласовать первую версию с куратором','Agree on the first release with the curator'),body:t('Сверить рамку проекта с матрицей требований и решить, что войдёт в первый выпуск платформы, а что останется на потом.','Compare the project scope with the requirements matrix and decide what belongs in the first release and what can wait.'),links:[scopeLink,[t('Матрица требований','Requirements matrix'),uri('matrix')]]},
+    {title:t('Уточнить открытые требования и связи','Clarify open requirements and their links'),body:t('Для нерешённых вопросов проверить, к каким сущностям они относятся и какие исследовательские выводы стоят за связанными гипотезами.','For each open question, identify the entities involved and check which research findings support the related hypotheses.'),links:[[t('Граф гипотез','Hypothesis graph'),uri('hypotheses')],[t('Сущности продукта','Product entities'),uri('entities')]]}
+  ];
   const orbit=window.SectionWheel.markup(['documents','researchHub','hypotheses','entities','matrix','crud','tasks','report','research','decisions','archive','sync','researchPlan','researchInterviews','researchSurveys','researchAnalysis'].map(kind=>({kind,title:L.t(titleFor(kind)),url:uri(kind)})),L.isEnglish);
-  return '<section class="welcome">'+orbit+'<div class="welcome-content"><div class="eyebrow">МЕСТО ДЛЯ МЫСЛЕЙ, СВЯЗЕЙ И РЕШЕНИЙ</div><h1>Большие продукты<br>начинаются с вопросов.</h1><p>Собирай знания, проверяй гипотезы и постепенно превращай идеи в понятную модель portfolio.</p><a class="button primary" href="'+(scope?recordHref('documents',scope):uri('documents'))+'">Продолжить Project Scope '+icon('arrow')+'</a></div>'+'</section>'+workspaceSummary+
-  '<div class="metrics">'+[['documents','Документов','purple'],['hypotheses','Гипотез','peach'],['entities','Сущностей','mint'],['matrix','Требований','blue']].map(([kind,label,color])=>'<a class="card metric" href="'+uri(kind)+'"><div><strong>'+alive(kind).length+'</strong><span>'+label+'</span></div></a>').join('')+'</div>'+
-  '<div class="home-grid"><section><div class="section-heading"><div><h2>Продолжить работу</h2><p>Документы и материалы проекта</p></div><a class="text-link" href="'+uri('documents')+'">Все документы '+icon('arrow')+'</a></div><div class="card list-card">'+docs.slice(0,4).map(d=>resourceRow('documents',d,pill(d.status))).join('')+'</div><div class="section-heading section"><div><h2>Следующие шаги</h2><p>'+done+' из '+tasks.length+' задач завершено</p></div><a class="text-link" href="'+uri('tasks')+'">План Discovery '+icon('arrow')+'</a></div><div class="card compact-card">'+(tasks.filter(t=>t.status!=='Готово').slice(0,3).map(t=>'<div class="resource-row"><button class="check-circle" data-action="task-done" data-id="'+esc(t.id)+'" aria-label="Завершить задачу '+esc(t.title)+'">'+icon('check')+'</button><a href="'+recordHref('tasks',t)+'"><span class="resource-text"><strong>'+esc(t.title)+'</strong><small>'+esc(t.owner||'Ответственный не указан')+'</small></span></a></div>').join('')||empty('Все запланированные задачи завершены.'))+'</div></section><section><div class="section-heading"><div><h2>В фокусе</h2><p>Предположения, которые стоит проверить</p></div></div><div class="card compact-card">'+(alive('hypotheses').filter(h=>!['Подтверждена','Опровергнута'].includes(h.status)).slice(0,3).map((h,i)=>'<article class="priority-card"><span class="mini-number">HYP / '+String(i+1).padStart(2,'0')+'</span>'+pill(h.status)+'<a href="'+recordHref('hypotheses',h)+'">'+esc(h.title)+'</a><p>'+esc(h.assumption.slice(0,110))+'</p></article>').join('')||empty('Добавь гипотезу, которую хочешь проверить.'))+'<p class="home-note">Статусы меняются вручную, когда появились основания для решения.</p></div><div class="card compact-card section"><div class="section-heading"><h2>Собери итоговый отчёт</h2></div><p class="home-note">Нажми «В основной отчёт» внутри материала. Его актуальная версия попадёт в общую отчётность.</p><a class="text-link" href="'+uri('report')+'">Открыть отчёт '+icon('arrow')+'</a></div></section></div>';
+  const link=([label,href])=>'<a href="'+esc(href)+'">'+esc(label)+'</a>';
+  const items=next.map((step,i)=>'<li><span class="home-next-index" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><div class="home-next-copy"><h3>'+esc(step.title)+'</h3><p>'+esc(step.body)+'</p></div><div class="home-next-links">'+step.links.map(link).join('')+'</div></li>').join('');
+  return '<section class="welcome">'+orbit+'</section><section class="home-brief" aria-labelledby="homeBriefTitle"><header class="home-brief-intro"><p class="home-eyebrow">'+t('Текущий этап','Current stage')+'</p><div><h1 id="homeBriefTitle">'+t('Визуальная доработка Discovery','Refining the Discovery workspace')+'</h1><p class="home-stage-note">'+t('Завершаем оформление рабочего пространства: навигации, документов, графа гипотез и диаграмм.','We’re finishing the visual design of the navigation, documents, hypothesis graph and survey charts.')+'</p></div></header><div class="home-next"><h2>'+t('Ближайшие шаги','Next steps')+'</h2><ol>'+items+'</ol></div></section>';
 }
 
 function searchToolbar(rows,kind){const q=getParam('q'),status=getParam('status');const statuses=[...new Set(alive(kind).map(r=>r.status||r.N).filter(Boolean))];return '<div class="toolbar"><label class="filter-search">'+icon('search')+'<input aria-label="Поиск в разделе" data-filter="q" value="'+esc(q)+'" placeholder="Найти в разделе…"></label><select class="filter-select" data-filter="status" aria-label="Статус"><option value="">Все статусы</option>'+statuses.map(s=>'<option '+(s===status?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select><span class="result-count">Материалов: '+rows.length+'</span></div>'}
@@ -352,7 +378,7 @@ function currentSearchIndex(){
   return searchCache.index;
 }
 function refreshOpenSearch(){
-  const input=$('#dialog[open] #globalSearch');
+  const input=$('#globalSearchPanel:not([hidden]) #globalSearch');
   if(input)globalSearch(input.value);
 }
 function ensureSearchEditions(){
@@ -367,37 +393,75 @@ function ensureSearchEditions(){
   });
 }
 const searchText=(ru,en)=>L.isEnglish?en:ru;
-function searchDialog(){
-  if(!state)return;
-  if($('#dialog[open] #globalSearch')){$('#globalSearch').focus();return;}
+function closeSearchPanel(restore=false){
+  const panel=$('#globalSearchPanel'),launch=$('.search-launch');
+  if(!panel||panel.hidden)return;
+  panel.hidden=true;launch.setAttribute('aria-expanded','false');
+  if(restore)launch.focus({preventScroll:true});
+}
+function sizeSearchPanel(){
+  const panel=$('#globalSearchPanel');if(!panel||panel.hidden)return;
+  const h=Math.min(innerHeight,window.visualViewport?.height||innerHeight);
+  panel.style.setProperty('--search-max-height',Math.max(96,Math.floor(h*.60))+'px');
+}
+window.visualViewport?.addEventListener('resize',sizeSearchPanel);
+window.addEventListener('resize',sizeSearchPanel);
+window.addEventListener('hashchange',()=>closeSearchPanel());
+document.addEventListener('discovery:navigation-open',()=>closeSearchPanel());
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#globalSearchPanel,.search-launch')){
+    // Keep an intentional click on another control; return focus for a bare canvas click.
+    closeSearchPanel(!e.target.closest('a,button,input,textarea,select,summary,[tabindex],[contenteditable]'));
+  }
+},true);
+document.addEventListener('focusin',e=>{if(!e.target.closest('#globalSearchPanel,.search-launch'))closeSearchPanel();});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#globalSearchPanel').hidden){
+  e.preventDefault();e.stopPropagation();closeSearchPanel(true);
+}},true);
+function searchDialog(fromLaunch=false){
+  if(!state||$('#dialog').open)return;
+  const panel=$('#globalSearchPanel'),launch=$('.search-launch');
+  if(!panel.hidden){if(fromLaunch)closeSearchPanel(true);else $('#globalSearch').focus({preventScroll:true});return;}
+  window.DiscoveryNavigation?.close(false);
   searchEditionsFailed=false;searchLimit=30;
-  modal(searchText('Поиск по всему Discovery','Search Discovery'),
-    '<input class="dialog-search" id="globalSearch" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="searchResults" aria-expanded="true" autocomplete="off" spellcheck="false" placeholder="'+searchText('Название, ID или слова из текста…','Title, ID or words from the text…')+'" aria-label="'+searchText('Поиск по всему пространству','Search the workspace')+'"><p id="searchStatus" class="discovery-search-status" aria-live="polite"></p><div class="search-results" id="searchResults" role="listbox" aria-label="'+searchText('Результаты','Results')+'"></div><div id="searchMore"></div>');
-  const input=$('#globalSearch');input.focus();ensureSearchEditions();globalSearch('');
+  const glyph=(name,n)=>window.DiscoveryIcons?.svg(name,n)||icon(name);
+  panel.setAttribute('aria-label',searchText('Поиск по всему пространству','Search the workspace'));
+  panel.innerHTML='<div class="search-panel-inner"><div class="search-panel-line"><span class="search-panel-symbol" aria-hidden="true">'+glyph('search',24)+'</span><input id="globalSearch" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="searchResults" aria-expanded="true" autocomplete="off" spellcheck="false" placeholder="'+searchText('Найти в Discovery','Search Discovery')+'" aria-label="'+searchText('Название, ID или слова из текста','Title, ID or words from the text')+'"><button type="button" class="search-panel-clear" hidden>'+searchText('Очистить','Clear')+'</button><button type="button" class="search-panel-close" aria-label="'+searchText('Закрыть поиск','Close search')+'">'+glyph('close',20)+'</button></div><p id="searchStatus" class="discovery-search-status" aria-live="polite"></p><div class="search-results" id="searchResults" role="listbox" aria-label="'+searchText('Результаты','Results')+'"></div><div id="searchMore"></div></div>';
+  panel.hidden=false;launch.setAttribute('aria-expanded','true');sizeSearchPanel();
+  const input=$('#globalSearch');panel.querySelector('.search-panel-close').onclick=()=>closeSearchPanel(true);
+  panel.querySelector('.search-panel-clear').onclick=()=>{input.value='';searchLimit=30;globalSearch('');input.focus({preventScroll:true});};
+  input.focus({preventScroll:true});ensureSearchEditions();globalSearch('');
   input.onkeydown=e=>{
     if(e.isComposing)return;
     const entries=[...$('#searchResults').querySelectorAll('[role="option"]')];
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDialog();return;}
     if(!entries.length)return;
     if(e.key==='Enter'){e.preventDefault();entries[Math.max(searchCursor,0)].click();return;}
     if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
     e.preventDefault();searchCursor=e.key==='ArrowDown'?Math.min(searchCursor+1,entries.length-1):(searchCursor<0?entries.length-1:Math.max(0,searchCursor-1));
     entries.forEach((a,i)=>a.setAttribute('aria-selected',String(i===searchCursor)));
-    const a=entries[searchCursor];input.setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'});
+    const a=entries[searchCursor],list=$('#searchResults');input.setAttribute('aria-activedescendant',a.id);
+    // Scroll the list alone. Do not shift the underlying document.
+    const box=list.getBoundingClientRect(),r=a.getBoundingClientRect();if(r.bottom>box.bottom)list.scrollTop+=r.bottom-box.bottom;else if(r.top<box.top)list.scrollTop+=r.top-box.top;
   };
 }
 function globalSearch(query){
-  const field=$('#dialog[open] #globalSearch');if(!field||!state)return;
+  const field=$('#globalSearchPanel:not([hidden]) #globalSearch');if(!field||!state)return;
   const asked=Boolean(query.trim());
   const hits=asked?currentSearchIndex().find(query):DiscoverySearch.sections({model:M,groups:sectionGroups,titleFor,locale:L,uri}).map(record=>({record,method:null}));
   const display=hits.slice(0,searchLimit);searchCursor=-1;field.removeAttribute('aria-activedescendant');
   const more=$('#searchMore'),count=$('#searchStatus');
+  const panel=$('#globalSearchPanel');panel.dataset.mode=asked?'results':'quick';
+  panel.querySelector('.search-panel-clear').hidden=!field.value;
+  panel.style.setProperty('--quick-rows-3',Math.ceil(display.length/3));
+  panel.style.setProperty('--quick-rows-2',Math.ceil(display.length/2));
+  $('#searchResults').scrollTop=0;
   // Reopening the exact same deep link must restore a manually closed card.
-  $('#searchResults').onclick=e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){
-    e.preventDefault();closeDialog();if(getParam('node')||getParam('pattern'))render();
-  }};
-
-  count.textContent=(asked?(hits.length?searchText('Найдено: ','Results: ')+hits.length:searchText('Совпадений нет. Попробуй другое слово или ID.','No matches. Try a different word or ID.')):searchText('Перейти в раздел','Jump to a section'))+(searchEditionsFailed?searchText(' · Переводы не загрузились',' · Translations are unavailable'):'');
+  $('#searchResults').onclick=e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const same=a.getAttribute('href')===location.hash;closeSearchPanel();
+    if(same){e.preventDefault();if(getParam('node')||getParam('pattern'))render();}
+    if(a.getAttribute('href').startsWith('#/'))requestAnimationFrame(()=>$('#content')?.focus({preventScroll:true}));
+  };
+  count.textContent=(asked?(hits.length?searchText('Найдено: ','Results: ')+hits.length:searchText('Совпадений нет. Попробуй другое слово или ID.','No matches. Try a different word or ID.')):searchText('Быстрые переходы','Quick links'))+(searchEditionsFailed?searchText(' · Переводы не загрузились',' · Translations are unavailable'):'');
   field.setAttribute('aria-expanded',String(Boolean(display.length)));
   $('#searchResults').innerHTML=display.map(({record:r,method},i)=>{
     const label=L.isEnglish?r.en:r.ru,href=L.isEnglish&&r.type==='report'?r.url.replace('index.html','index-en.html'):r.url;
@@ -551,7 +615,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{
   const el=event.target.closest('[data-action]');if(!el){if(event.target.closest('#dialog a'))closeDialog();if(event.target.closest('.nav-link'))topMenu(false);return;}
   const action=el.dataset.action;if(action!=='menu'&&!$('#topMenu').hidden)topMenu(false);
-  if(action==='back')back();else if(action==='parent')go(route.kind);else if(action==='menu')window.DiscoveryNavigation.allSections($('#topMenu').hidden);else if(action==='create')createMenu();else if(action==='new')newRecord(el.dataset.kind);else if(action==='new-research')newResearchRecord(el.dataset.format);else if(action==='new-analysis')newAnalysisDocument();else if(action==='open-plan'){const row=findResearchPlan();if(row)go('documents',row.id)}else if(action==='research-plan-save')saveResearchPlan();else if(action==='research-retry')ensureInterviewData(true);else if(action==='research-import')chooseInterviewImport();else if(action==='open-research')go('research');else if(action==='audience')filter('audience',el.dataset.audience);else if(action==='template')newRecord('documents',Number(el.dataset.index));else if(action==='close')closeDialog();else if(action==='search')searchDialog();else if(action==='category')filter('category',el.dataset.category);else if(action==='role')filter('role',el.dataset.role);else if(action==='clear-filters'){route.params=new URLSearchParams();filter('q','');}else if(action==='export')exportState();else if(action==='import')$('#importFile').click();else if(action==='retry'){if(blocked){toast('Скачай копию, затем обнови страницу и импортируй её для разрешения конфликта.');return}flush();}else if(action==='report')go('report');else if(action==='documents')go('documents');else if(action==='sync-connect')connectDialog();else if(action==='sync-disconnect')disconnectCloud();else if(action==='sync-refresh')refreshCloud();else if(action==='sync-apply')reviewProposal(el.dataset.id,'applied');else if(action==='sync-dismiss')reviewProposal(el.dataset.id,'dismissed');else if(action==='preview'){preview=!preview;render();}else if(action==='format')formatText(el.dataset.format);else if(action==='outline'){const line=Number(el.dataset.line);preview=true;render();$('#heading-'+line)?.scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='toggle-report')toggleReport(el.dataset.ref);else if(action==='archive')archive(el.dataset.ref);else if(action==='unlink'){const row=currentRecord();row.links=linksFor(row).filter(r=>r!==el.dataset.ref);changed();render();}else if(action==='task-done'){const task=state.tasks.find(t=>t.id===el.dataset.id);if(task){task.status='Готово';task.updatedAt=new Date().toISOString();changed();render();}}else if(action==='download-record')downloadRecord();else if(action==='download-report')downloadReport();
+  if(action==='back')back();else if(action==='parent')go(route.kind);else if(action==='menu')window.DiscoveryNavigation.allSections($('#topMenu').hidden);else if(action==='create')createMenu();else if(action==='new')newRecord(el.dataset.kind);else if(action==='new-research')newResearchRecord(el.dataset.format);else if(action==='new-analysis')newAnalysisDocument();else if(action==='open-plan'){const row=findResearchPlan();if(row)go('documents',row.id)}else if(action==='research-plan-save')saveResearchPlan();else if(action==='research-retry')ensureInterviewData(true);else if(action==='research-import')chooseInterviewImport();else if(action==='open-research')go('research');else if(action==='audience')filter('audience',el.dataset.audience);else if(action==='template')newRecord('documents',Number(el.dataset.index));else if(action==='close')closeDialog();else if(action==='search')searchDialog(true);else if(action==='category')filter('category',el.dataset.category);else if(action==='role')filter('role',el.dataset.role);else if(action==='clear-filters'){route.params=new URLSearchParams();filter('q','');}else if(action==='export')exportState();else if(action==='import')$('#importFile').click();else if(action==='retry'){if(blocked){toast('Скачай копию, затем обнови страницу и импортируй её для разрешения конфликта.');return}flush();}else if(action==='report')go('report');else if(action==='documents')go('documents');else if(action==='sync-connect')connectDialog();else if(action==='sync-disconnect')disconnectCloud();else if(action==='sync-refresh')refreshCloud();else if(action==='sync-apply')reviewProposal(el.dataset.id,'applied');else if(action==='sync-dismiss')reviewProposal(el.dataset.id,'dismissed');else if(action==='preview'){preview=!preview;render();}else if(action==='format')formatText(el.dataset.format);else if(action==='outline'){const line=Number(el.dataset.line);preview=true;render();$('#heading-'+line)?.scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='toggle-report')toggleReport(el.dataset.ref);else if(action==='archive')archive(el.dataset.ref);else if(action==='unlink'){const row=currentRecord();row.links=linksFor(row).filter(r=>r!==el.dataset.ref);changed();render();}else if(action==='task-done'){const task=state.tasks.find(t=>t.id===el.dataset.id);if(task){task.status='Готово';task.updatedAt=new Date().toISOString();changed();render();}}else if(action==='download-record')downloadRecord();else if(action==='download-report')downloadReport();
 });
 document.addEventListener('input',event=>{const el=event.target;if(el.id==='globalSearch'){searchLimit=30;globalSearch(el.value);return}if(el.dataset.filter){filter(el.dataset.filter,el.value);return}if(el.dataset.field&&el.tagName!=='SELECT'){updateField(el);return}if(el.dataset.crud&&el.tagName==='INPUT'){state.crud[el.dataset.crud]=el.value;changed();}});
 document.addEventListener('change',event=>{const el=event.target;if(el.dataset.filter){filter(el.dataset.filter,el.value);return}if(el.dataset.field&&el.tagName==='SELECT'){updateField(el);return}if(el.dataset.crud){state.crud[el.dataset.crud]=el.value;changed();return}if(el.id==='addLink'&&el.value){const row=currentRecord();row.links=[...new Set([...linksFor(row),el.value])];changed();render();}});
@@ -604,7 +668,7 @@ function applyDeploy1Migration(){
 
 async function init(){
   $('.section-menu-toggle').insertAdjacentHTML('beforeend',icon('chevron',16)+icon('menu',20));$('.topbar [data-action="create"]>span').innerHTML=icon('plus',16);
-  $('#backButton').innerHTML=icon('back',20);$('#searchIcon').innerHTML=icon('search');$('#backupButton').innerHTML=icon('download')+'Резервная копия';$('#importButton').innerHTML=icon('upload')+'Импортировать';
+  $('#backButton').innerHTML=icon('back',16)+'Назад';$('#searchIcon').innerHTML=icon('search');$('#backupButton').innerHTML=icon('download')+'Резервная копия';$('#importButton').innerHTML=icon('upload')+'Импортировать';
   try{
     const [matrixResponse,docsResponse,analysisResponse]=await Promise.all([fetch('data/deploy1-matrix.json'),fetch('data/discovery.json'),fetch('data/qualitative-analysis.json')]);if(!matrixResponse.ok||!docsResponse.ok||!analysisResponse.ok)throw Error('Не удалось загрузить исходные материалы');
     const matrixData=await matrixResponse.json();deploy1Matrix=matrixData.rows;qualitativeAnalysis=await analysisResponse.json();seedState=M.seed(deploy1Matrix,(await docsResponse.json()).documents);

@@ -31,16 +31,15 @@
       <div class="topbar-right">
         <button type="button" class="locale-toggle" data-locale-toggle aria-label="Переключить на английский" aria-pressed="false"><span lang="ru">RU</span><span lang="en">EN</span></button>
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Тёмная тема" aria-pressed="false"></button>
-        <button class="search-launch" data-action="search" aria-label="Найти в пространстве"><span id="searchIcon"></span><span>Найти в пространстве</span><kbd>⌘ K</kbd></button>
+        <button class="search-launch" data-action="search" aria-label="Найти в пространстве" aria-controls="globalSearchPanel" aria-expanded="false"><span id="searchIcon"></span><span>Найти в пространстве</span><kbd>⌘ K</kbd></button>
         <button class="button primary" data-action="create" aria-label="Создать"><span aria-hidden="true"></span><span class="create-name">Создать</span></button>
       </div>
+      <section id="globalSearchPanel" class="search-panel" role="search" aria-label="Поиск по всему пространству" hidden></section>
       <button type="button" class="nav-veil" tabindex="-1" aria-hidden="true" hidden></button>
       <nav class="section-flyout" id="sectionFlyout" aria-label="Подразделы" hidden></nav>
       <div class="top-menu" id="topMenu" hidden>
-        <div class="top-menu-context"><button class="icon-button" data-action="back" aria-label="Назад" title="Назад" id="backButton"></button><div class="breadcrumbs" id="breadcrumbs"></div></div>
         <nav id="navigation" aria-label="Разделы"></nav>
-        <div id="compactSections"></div>
-        <div class="top-utilities"><button data-action="export" id="backupButton"></button><button data-action="import" id="importButton"></button><span id="storageDescription" role="status">Загрузка рабочего пространства…</span></div>
+        <div class="top-utilities"><button data-action="back" aria-label="Назад" id="backButton"></button><button data-action="export" id="backupButton"></button><button data-action="import" id="importButton"></button><span id="storageDescription" role="status">Загрузка рабочего пространства…</span></div>
       </div>
     </header>
     <div id="saveError" role="alert" hidden></div>
