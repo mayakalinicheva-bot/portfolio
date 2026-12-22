@@ -39,7 +39,49 @@ window.HypothesesGraph = (() => {
       const defs=element('defs'),marker=element('marker',{id:'hg-arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'5',markerHeight:'5',orient:'auto-start-reverse'}),arrow=element('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'var(--ui-graph-edge)'});marker.append(arrow);defs.append(marker);const activeMarker=marker.cloneNode(true);activeMarker.id='hg-arrow-active';activeMarker.firstChild.setAttribute('fill','var(--ui-focus)');defs.append(activeMarker);const sharedMarker=marker.cloneNode(true);sharedMarker.id='hg-arrow-shared';sharedMarker.firstChild.setAttribute('fill','var(--data-shared)');defs.append(sharedMarker);svg.append(defs);
       const plane=element('g');svg.append(plane);const edgeLayer=element('g'),nodeLayer=element('g');plane.append(edgeLayer,nodeLayer);
       for(const e of edges){e.el=element('line',{class:'hg-edge','marker-end':'url(#hg-arrow)'});const title=element('title');title.textContent=(byId.get(e.source)?.displayId||e.source)+' → '+e.relation+' → '+(e.targetLabel||byId.get(e.target)?.displayId||e.target);e.el.append(title);edgeLayer.append(e.el)}
-      for(const n of nodes){n.el=element('g',{class:'hg-node hg-'+n.colorRole+(n.shared?' hg-shared':''),tabindex:'0',role:'button','aria-label':n.displayTitle||n.id+' '+n.shortTitle});const shared=element('circle',{r:n.r+7,class:'hg-shared-ring'});const ring=element('circle',{r:n.r+3,class:'hg-ring'});const c=element('circle',{r:n.r,class:'hg-node-fill'});const id=element('text',{class:'hg-node-id',y:'4','text-anchor':'middle'});const words=(n.displayId||n.id).split(/(?<=-)|\s+/);let line='';const lines=[];for(const word of words){if(line&&(line+' '+word).length>12){lines.push(line);line=word}else line+=(line&& !line.endsWith('-')?' ':'')+word}if(line)lines.push(line);id.setAttribute('y',String(4-(lines.length-1)*5));for(const [i,text] of lines.entries()){const part=element('tspan',{x:0,dy:i?10:0});part.textContent=text;id.append(part)}const label=element('text',{class:'hg-node-label',y:n.r+20,'text-anchor':'middle'});const heading=window.DiscoveryLocale.t(n.displayTitle||n.shortTitle);const titleWords=(n.displayTitle?heading.replace(/^H-0[56]\s*[:—–-]\s*/,''):heading).split(' ');let titleLine='';const titleLines=[];for(const word of titleWords){if(titleLine&&(titleLine+' '+word).length>24){titleLines.push(titleLine);titleLine=word}else titleLine+=(titleLine?' ':'')+word}if(titleLine)titleLines.push(titleLine);titleLines.forEach((text,i)=>{const part=element('tspan',{x:0,dy:i?13:0});part.textContent=text;label.append(part)});n.el.append(shared,ring,c,id,label);if(n.awaitingSurvey){const dot=element('circle',{cx:n.r*.72,cy:-n.r*.72,r:6,class:'hg-survey-marker'});const info=element('title');info.textContent='Ожидает количественного исследования';dot.append(info);n.el.append(dot)}if(n.evidenceStatus==='partial'){const evidence=element('circle',{cx:-n.r*.72,cy:-n.r*.72,r:7,class:'hg-evidence-marker'});const note=element('title');note.textContent='Исследовательский статус: частично подтверждена';evidence.append(note);n.el.append(evidence)}nodeLayer.append(n.el)}
+      for(const n of nodes){n.el=element('g',{class:'hg-node hg-'+n.colorRole+(n.shared?' hg-shared':''),tabindex:'0',role:'button','aria-label':n.displayTitle||n.id+' '+n.shortTitle});const shared=element('circle',{r:n.r+7,class:'hg-shared-ring'});const ring=element('circle',{r:n.r+3,class:'hg-ring'});const c=element('circle',{r:n.r,class:'hg-node-fill'});const id=element('text',{class:'hg-node-id',y:'4','text-anchor':'middle'});id.textContent=n.displayId||n.id;const label=element('text',{class:'hg-node-label',y:n.r+20,'text-anchor':'middle'});const heading=window.DiscoveryLocale.t(n.displayTitle||n.shortTitle);const titleWords=(n.displayTitle?heading.replace(/^H-0[56]\s*[:—–-]\s*/,''):heading).split(' ');let titleLine='';const titleLines=[];for(const word of titleWords){if(titleLine&&(titleLine+' '+word).length>24){titleLines.push(titleLine);titleLine=word}else titleLine+=(titleLine?' ':'')+word}if(titleLine)titleLines.push(titleLine);titleLines.forEach((text,i)=>{const part=element('tspan',{x:0,dy:i?13:0});part.textContent=text;label.append(part)});n.el.append(shared,ring,c,id,label);if(n.awaitingSurvey){const dot=element('circle',{cx:n.r*.72,cy:-n.r*.72,r:6,class:'hg-survey-marker'});const info=element('title');info.textContent='Ожидает количественного исследования';dot.append(info);n.el.append(dot)}if(n.evidenceStatus==='partial'){const evidence=element('circle',{cx:-n.r*.72,cy:-n.r*.72,r:7,class:'hg-evidence-marker'});const note=element('title');note.textContent='Исследовательский статус: частично подтверждена';evidence.append(note);n.el.append(evidence)}nodeLayer.append(n.el)}
+      // Fit the unmodified ID inside the actual ink-safe chord of each circle.
+      // Prefer breaks after hyphens/spaces, and split a long token only if unavoidable.
+      // The hit target, radius, coordinates and full accessible ID are unchanged.
+      function fitNodeIds(){
+        if(!host.isConnected)return;
+        const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return;
+        const sample=getComputedStyle(nodes[0].el.querySelector('.hg-node-id'));
+        const fontSize=parseFloat(sample.fontSize),cache=new Map();
+        const width=(s,size)=>{const key=size+':'+s;if(!cache.has(key)){ctx.font=sample.fontWeight+' '+size+'px '+sample.fontFamily;cache.set(key,ctx.measureText(s).width)}return cache.get(key)};
+        for(const n of nodes){
+          const id=n.el.querySelector('.hg-node-id'),raw=n.displayId||n.id,r=n.r-4;
+          let lines=null,size=fontSize,step=10;
+          const chord=(i,count)=>2*Math.sqrt(Math.max(0,r*r-(Math.abs((i-(count-1)/2)*step)+size*.72)**2));
+          for(const ratio of [1,.94,.88,.82]){
+            size=fontSize*ratio;step=size*1.12;
+            for(const hard of [false,true]){
+              for(let count=1;!lines&&count<=5;count++){
+                const caps=Array.from({length:count},(_,i)=>chord(i,count)),failed=new Set();
+                function wrap(start,row){
+                  if(row===count)return start===raw.length?[]:null;
+                  const key=start+':'+row;if(start===raw.length||failed.has(key))return null;
+                  for(let end=raw.length;end>start;end--){
+                    if(!hard&&end<raw.length&&!/[-\s]/.test(raw[end-1]))continue;
+                    const run=raw.slice(start,end);if(width(run,size)>caps[row])continue;
+                    const tail=wrap(end,row+1);if(tail)return [run,...tail];
+                  }
+                  failed.add(key);return null;
+                }
+                lines=wrap(0,0);
+              }
+              if(lines)break;
+            }
+            if(lines)break;
+          }
+          // Extremely long future IDs still keep every character inside the
+          // circle rather than falling back to an unbounded line.
+          if(!lines){const chunks=4;lines=Array.from({length:chunks},(_,i)=>raw.slice(Math.round(i*raw.length/chunks),Math.round((i+1)*raw.length/chunks))).filter(Boolean)}
+          id.replaceChildren();id.style.fontSize=size+'px';id.setAttribute('y',size*.33-(lines.length-1)*step/2);
+          lines.forEach((value,i)=>{const span=element('tspan',{x:0,dy:i?step:0,textLength:Math.min(width(value,size),chord(i,lines.length)),lengthAdjust:'spacingAndGlyphs'});span.textContent=value;id.append(span)});
+        }
+      }
+      fitNodeIds();document.fonts?.ready.then(fitNodeIds);
       let scale=.55,tx=0,ty=0,selected=null,hovered=null,drag=null,frame=0,alpha=1,userMoved=false;
       const resize=()=>{if(!svg.clientWidth)return; if(!tx&&!ty){tx=svg.clientWidth*.52;ty=svg.clientHeight*.48}updateTransform()};
       const updateTransform=()=>{plane.setAttribute('transform',`translate(${tx} ${ty}) scale(${scale})`);positionCard()};

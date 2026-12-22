@@ -28,13 +28,9 @@ th,td{font:400 14px/1.5 var(--ed-face);border-color:var(--ed-line)}th{font-weigh
 /* The report uses the workspace's neutral UI. Series color describes a SOURCE
    category only: a destination is graphite, and ribbon width remains a count. */
 main#top {
-  --series-0:#2446ed;--series-1:#007eab;--series-2:#7844da;--series-3:#263747;--series-4:#008477;--series-5:#667a90;
-  --q-destination:#737b84;--q-fibre:#fff;--q-axis:var(--ui-muted);
+  --series-0:var(--flow-a);--series-1:var(--flow-b);--series-2:var(--flow-c);--series-3:var(--flow-d);--series-4:var(--flow-e);--series-5:var(--flow-f);
+  --q-destination:var(--palette-slate);--q-fibre:var(--flow-fibre);--q-axis:var(--ui-muted);
   max-width:1200px;background:var(--ui-canvas);font-variant-numeric:tabular-nums;
-}
-html[data-theme=dark] main#top {
-  --series-0:#7998ff;--series-1:#39c8f2;--series-2:#b58dff;--series-3:#d4deed;--series-4:#48d9c0;--series-5:#95acc6;
-  --q-destination:#a0a9b5;--q-fibre:#101826;
 }
 #top .report-nav{align-items:center;min-height:54px;margin-bottom:clamp(3.3rem,7vw,6.6rem)}
 #top .report-nav .back{font:500 14px/1.35 var(--ed-face);text-decoration:none}
@@ -73,7 +69,7 @@ html[data-theme=dark] main#top {
 #top .figure [data-i="3"],#top .figure [data-axis=l][data-k="3"]{--series:var(--series-3)}
 #top .figure [data-i="4"],#top .figure [data-axis=l][data-k="4"]{--series:var(--series-4)}
 #top .figure [data-i="5"],#top .figure [data-axis=l][data-k="5"]{--series:var(--series-5)}
-#top .chart .band{fill:var(--series,var(--series-5));opacity:.68}
+#top .chart .band{fill:var(--series,var(--series-5));opacity:.9}
 #top .chart .node[data-axis=l]>rect{fill:var(--series,var(--series-5))}
 #top .chart .node[data-axis=r]>rect{fill:var(--q-destination)}
 #top .chart .band.on,#top .chart .band.probe{opacity:.94}

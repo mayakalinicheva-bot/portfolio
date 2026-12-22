@@ -2,9 +2,9 @@
    rows only. Type hierarchy, not tinted boxes, expresses status or category.
    Borders divide records; focus is an interaction cue, not decoration. Actual
    research categories keep their graph/flow encoding in both themes. */
-:root{color-scheme:light;--ui-canvas:#fff;--ui-surface:#f5f5f5;--ui-fg:#0a0a0a;--ui-muted:#505050;--ui-line:#dedede;--ui-active:#202020;--ui-on-active:#fff;--ui-focus:#0064be;--ui-feedback:#191919;--ui-shadow:rgb(0 0 0/.11);--ui-panel:rgb(255 255 255/.96);--ui-axis:#353535;--ui-graph-edge:#858585;--ui-plate-a:#1d1d1d;--ui-plate-b:#d3d3d3;--ui-plate-c:#707070;--ui-plate-d:#f3f3f3;--ui-plate-e:#484848;--ui-plate-f:#aaa;--ui-light-ink:#fff;--ui-dark-ink:#141414;
+:root{color-scheme:light;--ui-canvas:#fff;--ui-surface:#f5f5f5;--ui-fg:#0a0a0a;--ui-muted:#505050;--ui-line:#dedede;--ui-active:#202020;--ui-on-active:#fff;--ui-feedback:#191919;--ui-shadow:rgb(0 0 0/.11);--ui-panel:rgb(255 255 255/.96);--ui-axis:#353535;--ui-graph-edge:#858585;--ui-plate-a:#1d1d1d;--ui-plate-b:#d3d3d3;--ui-plate-c:#707070;--ui-plate-d:#f3f3f3;--ui-plate-e:#484848;--ui-plate-f:#aaa;--ui-light-ink:#fff;--ui-dark-ink:#141414;
  --ed-paper:var(--ui-canvas);--ed-soft:var(--ui-surface);--ed-ink:var(--ui-fg);--ed-muted:var(--ui-muted);--ed-line:var(--ui-line);--ed-link:var(--ui-fg);--ink:var(--ui-fg);--mute:var(--ui-muted);--muted:var(--ui-muted);--line:var(--ui-line);--canvas:var(--ui-canvas);--surface:var(--ui-surface);--soft:var(--ui-surface);--blue:var(--ui-fg);--p-paper:var(--ui-surface);--p-black:var(--ui-fg);--p-blue:var(--ui-fg);--p-blue-fill:var(--ui-active);--p-global:0px;--p-local:58px}
-:root[data-theme=dark]{color-scheme:dark;--ui-canvas:#101010;--ui-surface:#202020;--ui-fg:#fff;--ui-muted:#bdbdbd;--ui-line:#404040;--ui-active:#f1f1f1;--ui-on-active:#121212;--ui-focus:#82baff;--ui-feedback:#eee;--ui-shadow:rgb(0 0 0/.35);--ui-panel:rgb(16 16 16/.96);--ui-axis:#ededed;--ui-graph-edge:#969696;--ui-plate-a:#ececec;--ui-plate-b:#444;--ui-plate-c:#969696;--ui-plate-d:#292929;--ui-plate-e:#c2c2c2;--ui-plate-f:#626262;--ui-light-ink:#111;--ui-dark-ink:#fff}
+:root[data-theme=dark]{color-scheme:dark;--ui-canvas:#101010;--ui-surface:#202020;--ui-fg:#fff;--ui-muted:#bdbdbd;--ui-line:#404040;--ui-active:#f1f1f1;--ui-on-active:#121212;--ui-feedback:#eee;--ui-shadow:rgb(0 0 0/.35);--ui-panel:rgb(16 16 16/.96);--ui-axis:#ededed;--ui-graph-edge:#969696;--ui-plate-a:#ececec;--ui-plate-b:#444;--ui-plate-c:#969696;--ui-plate-d:#292929;--ui-plate-e:#c2c2c2;--ui-plate-f:#626262;--ui-light-ink:#111;--ui-dark-ink:#fff}
 html,body,.shell,main.content,.content:has(>.welcome),.page-footer{color:var(--ui-fg);background:var(--ui-canvas)}
 a{color:inherit}button,input,textarea,select{color:var(--ui-fg)}input::placeholder,textarea::placeholder{color:var(--ui-muted);opacity:1}
 :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
@@ -79,7 +79,7 @@ textarea.document-title,textarea.markdown-editor{background:transparent;color:va
 dialog,.dialog-body,.dialog-head,.search-result,.create-option,.hg-legend,.hg-detail .hg-card{background:var(--ui-canvas);border-color:var(--ui-line);color:var(--ui-fg)}
 .hg-workspace,.hg-canvas{background:var(--ui-canvas);border-color:var(--ui-line)}.hg-tools button,.hg-close,.hg-card-handle{background:var(--ui-surface);color:var(--ui-fg)}
 .hg-card-scroll p,.hg-card-scroll h2,.hg-legend summary,.hg-legend strong,.hg-legend-row span,.hg-legend-row small,.hg-entity-link,.hg-key-text,.hg-card-scroll :is(details,summary){color:var(--ui-fg)}
-.hg-edge:not(.hg-active){stroke:var(--ui-graph-edge)}.hg-key-text,.hg-card-scroll blockquote{background:transparent}.hg-node .hg-node-id{fill:#fff}.hg-node .hg-node-label{fill:var(--ui-fg)}
+.hg-edge:not(.hg-active){stroke:var(--ui-graph-edge)}.hg-key-text,.hg-card-scroll blockquote{background:transparent}.hg-node .hg-node-id{fill:var(--palette-white)}.hg-node .hg-node-label{fill:var(--ui-fg)}
 .report-nav{background:var(--ui-canvas);border-color:var(--ui-line)}.report-nav .theme-toggle{margin-left:auto}.report-nav .report-languages{background:transparent}
 .summarydata div,.method,.figure,.verdict,nav.toc a{box-shadow:none;background:transparent;border-radius:0;border:0;border-top:1px solid var(--ui-line)}.method,.figure,.verdict{padding-inline:0}
 nav.toc a,nav.toc a small,summary,.panel>.tag,.figure figcaption p,.report-nav .back{color:var(--ui-fg)}
@@ -95,18 +95,19 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
  .matrix-table.requirements-table tr,.matrix-table.crud-table tr{border-radius:0;border:0;border-top:1px solid var(--ui-line)}}
 @media(max-width:360px){.topbar{padding-inline:8px;gap:7px}.topbar-right{gap:2px!important}.topbar .locale-toggle{min-width:42px;flex-basis:42px}.section-menu-toggle{font-size:12px}.topbar .theme-toggle,.topbar .search-launch{width:26px;flex-basis:26px}}
 @media print{:root body,.figure,.method,.verdict{background:#fff;color:#161616}.theme-toggle{display:none}}
-/* Each of these hues has an existing research legend meaning. None is used
-   for navigation, source status chips, categorisation cards or banners. */
-:root{--data-focus:#17598f;--data-supported:#226b4b;--data-partial:#efbd35;--data-risk:#a43846;--data-open:#606060;--data-shared:#794b96;--data-node-ink:#fff;--data-gold-ink:#221c0d;--flow-a:#397561;--flow-b:#4867ad;--flow-c:#9c6137;--flow-d:#856198;--flow-e:#687888;--flow-f:#4f748a;--flow-fibre:#242424}
-:root[data-theme=dark]{--data-focus:#77afe1;--data-supported:#74b596;--data-partial:#edc34c;--data-risk:#e7959e;--data-open:#b0b0b0;--data-shared:#bc98d0;--data-node-ink:#151515;--data-gold-ink:#191700;--flow-a:#82b5a1;--flow-b:#8ca9df;--flow-c:#d5a477;--flow-d:#b8a0cc;--flow-e:#a1b0be;--flow-f:#8cb0c4;--flow-fibre:#f1f1f1}
+/* Discovery color primitives: one source for workspace chrome, the section
+   wheel, hypothesis evidence and the standalone charts. Name by hue here;
+   graph evidence and ordinal survey series have independent semantic roles. */
+:root{--palette-blue:#1764c0;--palette-green:#18794e;--palette-amber:#a35f00;--palette-red:#c23940;--palette-slate:#5f6368;--palette-violet:#7447bf;--palette-white:#fff;
+ --data-focus:var(--palette-blue);--data-supported:var(--palette-green);--data-partial:var(--palette-amber);--data-risk:var(--palette-red);--data-open:var(--palette-slate);--data-shared:var(--palette-violet);
+ --flow-a:var(--palette-blue);--flow-b:var(--palette-violet);--flow-c:var(--palette-green);--flow-d:var(--palette-amber);--flow-e:var(--palette-red);--flow-f:var(--palette-slate);--flow-fibre:var(--ui-canvas)}
+:root[data-theme=dark]{--palette-blue:#176bce;--palette-green:#1c7d54;--palette-amber:#9e6400;--palette-red:#bd414b;--palette-slate:#666972;--palette-violet:#835dbb}
 #saveStatus,#saveError,#storageDescription{color:var(--ui-feedback)}#saveError:not([hidden]){background:var(--ui-surface);border:0;border-left:2px solid var(--ui-feedback);border-radius:0}#toast{background:var(--ui-feedback);color:var(--ui-on-active)}
 .hg-node.hg-blue .hg-node-fill,.hg-dot.blue{fill:var(--data-focus);background:var(--data-focus)}
 .hg-node.hg-green .hg-node-fill,.hg-dot.green{fill:var(--data-supported);background:var(--data-supported)}
 .hg-node.hg-yellow .hg-node-fill,.hg-dot.yellow,.hg-dot.survey{fill:var(--data-partial);background:var(--data-partial)}
 .hg-node.hg-red .hg-node-fill,.hg-dot.red{fill:var(--data-risk);background:var(--data-risk)}
 .hg-node.hg-grey .hg-node-fill,.hg-dot.grey{fill:var(--data-open);background:var(--data-open)}
-.hg-node .hg-node-id{fill:var(--data-node-ink)}.hg-node.hg-yellow .hg-node-id{fill:var(--data-gold-ink)}
-.hg-node .hg-node-label{stroke:var(--ui-canvas);fill:var(--ui-fg)}
 .hg-node.hg-shared .hg-shared-ring,.hg-edge.hg-shared-active{stroke:var(--data-shared)}.hg-dot.shared{background:var(--data-shared)}
 .hg-node.hg-blue .hg-evidence-marker,.hg-node.hg-grey .hg-survey-marker{fill:var(--data-partial);stroke:var(--ui-canvas)}
 .hg-node:is(.hg-blue,.hg-yellow,.hg-green,.hg-red,.hg-grey) .hg-ring,.hg-edge.hg-active:not(.hg-shared-active){stroke:var(--ui-focus)}
@@ -121,13 +122,12 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 }
 @media(max-width:375px){.eyebrow+h1{font-size:clamp(27px,8.7vw,32px);line-height:1.04}.content>.heading h1,.hg-heading h1,.qa-page>.heading h1{overflow-wrap:anywhere}}
 
-/* Brand = interactive intent, not a research conclusion or content category.
-   Body text and type indexes stay neutral. A thin folio marks only the
-   selected wheel plate. Do not assign these variables to data-series. */
-:root{--ui-brand:#0066cc;--ui-brand-hover:#0058b0;--ui-on-brand:#fff;--ui-focus:var(--ui-brand)}
-:root[data-theme=dark]{--ui-brand:#2997ff;--ui-brand-hover:#62b3ff;--ui-on-brand:#111;--ui-focus:var(--ui-brand)}
-.button.primary,.topbar .button.primary,.welcome .button.primary{color:var(--ui-on-brand);background:var(--ui-brand);border-color:var(--ui-brand)}
-.button.primary:hover,.topbar .button.primary:hover,.welcome .button.primary:hover{color:var(--ui-on-brand);background:var(--ui-brand-hover);border-color:var(--ui-brand-hover)}
+/* Interaction uses the same blue family. A lighter ink tone preserves
+   text contrast on dark surfaces; it is not a new categorical color. */
+:root{--ui-brand-solid:var(--palette-blue);--ui-brand-solid-hover:color-mix(in srgb,var(--palette-blue),#000 10%);--ui-brand:var(--palette-blue);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--ui-fg) 16%);--ui-on-brand:var(--palette-white);--ui-focus:var(--ui-brand)}
+:root[data-theme=dark]{--ui-brand:color-mix(in srgb,var(--palette-blue),var(--palette-white) 36%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--palette-white) 54%)}
+.button.primary,.topbar .button.primary,.welcome .button.primary{color:var(--ui-on-brand);background:var(--ui-brand-solid);border-color:var(--ui-brand-solid)}
+.button.primary:hover,.topbar .button.primary:hover,.welcome .button.primary:hover{color:var(--ui-on-brand);background:var(--ui-brand-solid-hover);border-color:var(--ui-brand-solid-hover)}
 .topbar .top-shortcuts .nav-link:is([aria-current=page],[aria-expanded=true]),.topbar #navigation .nav-link[aria-current=page],.section-menu-toggle[aria-expanded=true],.topbar .fly-grid .nav-link:is(:hover,:focus-visible){color:var(--ui-brand)}
 .content .text-link,.content .document-reader a,.content .related-link:hover,.content .row-id,.hg-detail .hg-detach,.hg-detail .hg-entity-link,.hg-detail .hg-card-scroll a,.report-nav .back,.figure .up,.report-nav .report-languages a[aria-current=true]{color:var(--ui-brand)}
 .content .text-link:hover,.content .document-reader a:hover,.report-nav .back:hover,.hg-detail .hg-card-scroll a:hover{color:var(--ui-brand-hover);text-decoration:underline;text-underline-offset:3px}

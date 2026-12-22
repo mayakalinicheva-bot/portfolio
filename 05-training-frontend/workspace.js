@@ -135,8 +135,20 @@ function sectionFlyout(kind){
     add('Связанные разделы','Related sections',['matrix','crud'].map(routeLink));
   }else if(kind==='matrix'){
     const blocks=[...new Set(alive('matrix').map(x=>x.B).filter(Boolean))];
-    add('Блоки матрицы','Requirement blocks',blocks.map(b=>[L.t(b),uri('matrix','',{block:b})]));
-    add('Связанные разделы','Related sections',['entities','crud','decisions'].map(routeLink));
+    // Classification changes presentation only: retain exact canonical block
+    // values in all filter URLs and pass all original names through the locale.
+    const groups=[
+      ['Профиль и доступ','Profile and access',/^(Профиль(?:$| \/ )|Контакты$|Награды$|Гостевой доступ$|Активность$)/u],
+      ['Публикации и просмотр','Publishing and viewing',/^(Работы(?:$| \/ )|Просмотр$)/u],
+      ['Кейс и редактор','Case and editor',/^(Кейс \/ |Редактор проекта$|Настройки кейса$|Черновики$|Загрузка файлов$|Обработка медиа$)/u],
+      ['Хранение и восстановление','Storage and recovery',/^(Сохранение|Статусы сохранения|Облачное хранение|Локальное восстановление|Технические сессии|Журнал операций|Контрольные точки|Восстановление|История версий|Инфраструктура и безопасность|Синхронизация)$/u],
+      ['Совместная работа и импорт','Collaboration and import',/^(Соавторство|Импорт|Модерация) \/ /u],
+      ['Лента и персонализация','Feed and personalization',/^Рекомендации(?:$| \/ )/u],
+      ['Другие блоки','Other blocks',/.*/u]
+    ].map(([ru,eng,match])=>({label:txt(ru,eng),match,links:[]}));
+    for(const block of blocks)groups.find(g=>g.match.test(block)).links.push([L.t(block),uri('matrix','',{block})]);
+    const links=(items)=>items.map(([name,href])=>'<a class="nav-link" href="'+esc(href)+'">'+esc(name)+'</a>').join('');
+    return '<div class="matrix-fly"><header class="matrix-fly-head"><div class="fly-primary"><small>'+txt('Обзор раздела','Explore section')+'</small><a class="nav-link" href="'+uri(kind)+'"><span class="fly-title">'+esc(L.t(titleFor(kind)))+'</span>'+icon('arrow',20)+'</a></div><div class="matrix-related"><h2>'+txt('Связанные разделы','Related sections')+'</h2><div>'+links(['entities','crud','decisions'].map(routeLink))+'</div></div></header><div class="matrix-families">'+groups.filter(g=>g.links.length).map(g=>'<section class="matrix-family"><h2>'+esc(g.label)+'</h2><div class="matrix-links">'+links(g.links)+'</div></section>').join('')+'</div></div>';
   }
   return '<div class="fly-grid"><div class="fly-primary"><small>'+txt('Обзор раздела','Explore section')+'</small><a class="nav-link" href="'+uri(kind)+'">'+'<span class="fly-title">'+esc(L.t(titleFor(kind)))+'</span>'+icon('arrow',20)+'</a></div>'+columns.map(([label,links])=>'<section><h2>'+esc(label)+'</h2><div class="fly-list'+(links.length>8?' is-long':'')+'">'+links.map(([text,url])=>'<a class="nav-link" href="'+esc(url)+'">'+esc(text)+'</a>').join('')+'</div></section>').join('')+'</div>';
 }

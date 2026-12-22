@@ -22,9 +22,6 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 /* The orbital plates and its two words share the catalog's actual content box.
    The horizon is identical in RU/EN and in the two colour schemes. */
 .section-wheel{width:var(--content-measure);max-width:var(--p-page);margin-inline:auto}
-.section-wheel .orbit-type{font:400 var(--orbit-word)/1 var(--ed-face);letter-spacing:-.047em}
-.section-wheel .orbit-type span:first-child{display:block;left:var(--orbit-the)}
-.section-wheel .orbit-type span:last-child{left:var(--orbit-discovery)}
 .wheel-console{max-width:100%}
 .document-card .document-info,.entity-card .document-info{min-width:0}
 .content .document-info :is(h3,p){height:auto;max-height:none;min-height:0;overflow:visible;display:block;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset;text-overflow:clip}
@@ -32,13 +29,13 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 .document-info .card-meta{overflow-wrap:anywhere}
 .content :is(.chips,.toolbar,.document-reader>[id],.qa-pattern,.qa-section,.interview-block){scroll-margin-top:calc(var(--p-local) + 18px)}
 .section-flyout .fly-grid a:focus-visible,#compactSections a:focus-visible{outline-offset:1px}
-/* Data-only colours: 5 states plus the shared ring. Brightness changes with
-   the canvas. Node id, the text key and selection never rely on colour alone. */
-/* Color is a category, not a selection state. Scope it to the graph: selection
-   is shown by the ring and connected edges; no white/black veil over the nodes. */
-#hypothesesGraph{--data-focus:#007aff;--data-supported:#34c759;--data-partial:#ffcc00;--data-risk:#ff3b30;--data-open:#6e6e73;--data-shared:#af52de;--data-node-ink:#081018;--data-gold-ink:#081018;--graph-open-ink:#fff;--ui-graph-edge:#777d83}
-:root[data-theme=dark] #hypothesesGraph{--data-focus:#0a84ff;--data-supported:#30d158;--data-partial:#ffd60a;--data-risk:#ff453a;--data-open:#98989d;--data-shared:#bf5af2;--graph-open-ink:#081018;--ui-graph-edge:#8a919b}
-#hypothesesGraph .hg-node.hg-grey .hg-node-id{fill:var(--graph-open-ink)}
+/* Status fills and the legend inherit the common hue primitives.
+   Selection is expressed by the ring/edge, never by fading the category. */
+#hypothesesGraph{--ui-graph-edge:#777d83}
+:root[data-theme=dark] #hypothesesGraph{--ui-graph-edge:#8a919b}
+/* Let the character shapes stand on their own, also over crossing edges. */
+#hypothesesGraph .hg-node-id{fill:var(--palette-white);text-rendering:geometricPrecision}
+#hypothesesGraph :is(.hg-node-id,.hg-node-label){stroke:none;stroke-width:0;paint-order:normal;text-shadow:none}
 .hg-workspace{border-radius:0;border:0;border-block:1px solid var(--ui-line)}
 .hg-workspace .hg-canvas{border-radius:0}
 .hg-workspace .hg-node-id,.hg-workspace .hg-node-label{font-family:var(--ed-face);letter-spacing:0}
@@ -107,22 +104,20 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 
 .section-wheel .wheel-stage{overflow:visible}
 .section-wheel .wheel-belt{overflow:hidden}
-.section-wheel[data-compact=true] .orbit-type{inset:50% auto auto var(--orbit-title-x);transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.22em;white-space:nowrap}
-.section-wheel[data-compact=true] .orbit-type span{display:inline;position:static;transform:none}
 
 /* Long document names remain readable in compact home lists, including on narrow screens. */
 .home-grid .resource-text strong{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-line-clamp:unset}
 
 /* Spatial wheel: the paper stretches, the ink stays optically upright. */
-.wheel-plate :is(.plate-no,.plate-title){transform:var(--ink-correction,none);transform-origin:left center}
+.wheel-plate :is(.plate-no,.plate-title){transform-origin:center}
+.wheel-plate .plate-no{transform:translateY(var(--ink-head,0px)) var(--ink-correction,matrix(1,0,0,1,0,0))}
+.wheel-plate .plate-title{transform:translateY(var(--ink-tail,0px)) var(--ink-correction,matrix(1,0,0,1,0,0))}
 .wheel-stage.is-dragging,.wheel-stage.is-dragging .wheel-plate{cursor:grabbing}
 .section-wheel .wheel-gesture-hint{margin:8px auto 0;max-width:36em;padding-inline:8px;text-align:center;color:var(--ui-muted);font:400 12px/1.45 var(--ed-face);letter-spacing:0}
 .wheel-console .wheel-reset{min-width:32px}
 @media(max-width:440px){.section-wheel .wheel-console{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) 32px 32px;gap:0;align-items:center}.wheel-console .wheel-switch button{min-width:32px}.wheel-console .wheel-current{min-width:0}.wheel-console .wheel-title{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.wheel-plate :is(.plate-no,.plate-title){transform:none}}
 .wheel-clips{position:absolute;inset:0 auto auto 0;width:0;height:0;pointer-events:none}
-.section-wheel .orbit-type{transition:opacity .15s ease}.section-wheel[data-word-occluded=true] .orbit-type{opacity:0}
-@media(prefers-reduced-motion:reduce){.section-wheel .orbit-type{transition:none}}
 /* The global directory is a four-part map. Tools are not destinations. */
 #topMenu{padding-top:clamp(23px,3vw,40px);padding-bottom:18px}
 #navigation{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:clamp(24px,4vw,70px)}
@@ -199,7 +194,6 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 }
 
 /* Blue denotes a primary navigation destination, never the transient rotation index. */
-.section-wheel .wheel-plate.wheel-key:is(:link,:visited,:hover){background:var(--ui-brand);color:var(--ui-on-brand);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ui-on-brand) 17%,transparent)}
 .section-wheel .wheel-plate.is-current::after{content:none;display:none}
 
 /* Label syntax is shared by the directory and all subsidiary panels. */
@@ -210,11 +204,6 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 
 /* Index colors name material families; they are independent of research
    outcomes. The five primary routes have precedence; operations stay neutral. */
-.section-wheel{--orbit-research:#693ed2;--orbit-model:#007b50;--orbit-on-family:#fff}
-:root[data-theme=dark] .section-wheel{--orbit-research:#ad8aff;--orbit-model:#37cb79;--orbit-on-family:#111}
-.section-wheel .wheel-plate[data-family=research]:is(:link,:visited,:hover){background:var(--orbit-research);color:var(--orbit-on-family)}
-.section-wheel .wheel-plate[data-family=model]:is(:link,:visited,:hover){background:var(--orbit-model);color:var(--orbit-on-family)}
-.section-wheel .wheel-plate:is([data-family=research],[data-family=model]){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--orbit-on-family) 17%,transparent)}
 @media(max-width:375px){
  .content .heading .heading-actions{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;gap:6px;max-width:100%}
  .content .heading .heading-actions>.button{flex:0 0 auto;min-height:44px;max-width:100%;height:auto;white-space:nowrap;line-height:1.25}
@@ -237,3 +226,102 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 .home-next-links a{font:500 .91rem/1.45 var(--ed-face);text-decoration:none;color:var(--ui-brand);overflow-wrap:anywhere}
 .home-next-links a:hover,.home-next-links a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:700px){.home-brief-intro{display:block}.home-brief .home-eyebrow{margin:0 0 .65rem}.home-next li{grid-template-columns:1.55rem minmax(0,1fr);gap:.5rem .75rem}.home-next-links{grid-column:2;display:flex;flex-wrap:wrap;gap:0 1rem}.home-next-links a{display:inline-flex;align-items:center;min-height:44px}.home-brief .home-stage-note{font-size:1rem}}
+
+/* The brand has its own editorial line: free spatial motion never erases or clips it. */
+.section-wheel .wheel-brand{margin:0 auto clamp(6px,1.2vw,16px);font:400 clamp(22px,3.8vw,50px)/1.08 var(--ed-face);letter-spacing:-.047em;text-align:center;color:var(--ui-fg);text-wrap:balance}
+.section-wheel .wheel-plate[data-family]:is(:link,:visited,:hover){background:var(--plate-family,var(--palette-slate));color:var(--palette-white);box-shadow:none}
+.section-wheel .wheel-plate[data-family=primary]{--plate-family:var(--palette-blue)}
+.section-wheel .wheel-plate[data-family=research]{--plate-family:var(--palette-violet)}
+.section-wheel .wheel-plate[data-family=model]{--plate-family:var(--palette-green)}
+.section-wheel .wheel-plate[data-family=neutral]{--plate-family:var(--palette-slate)}
+.section-wheel .wheel-plate :is(.plate-no,.plate-title){color:var(--palette-white);opacity:1}
+
+/* The five section panels and the full directory use the same inset and
+   typographic rows. The matrix is a real index, rather than a 48-item column. */
+.topbar :is(#sectionFlyout,#topMenu){
+ --menu-gap:clamp(20px,3.8vw,56px);--menu-label:500 13px/18px var(--ed-face);
+ --menu-link:400 16px/22px var(--ed-face);--menu-title:500 clamp(23px,2.1vw,30px)/1.13 var(--ed-face);
+ scroll-padding-block:16px;overflow-x:hidden
+}
+#sectionFlyout :is(.fly-grid,.matrix-fly,.fly-return){width:var(--content-measure);margin-inline:auto}
+#sectionFlyout :is(.fly-grid,.matrix-fly){padding-block:26px 34px}
+#sectionFlyout .fly-grid:not(:has(.is-long)){grid-template-columns:repeat(3,minmax(0,1fr));gap:9px var(--menu-gap)}
+#sectionFlyout .fly-primary>a{display:inline-flex;align-items:center;justify-content:flex-start;gap:.32em;max-width:100%;margin:0;padding:0;min-height:0;border:0;background:transparent;color:var(--ui-fg);font:var(--menu-title);letter-spacing:-.032em;text-decoration:none}
+#sectionFlyout .fly-primary .fly-title{min-width:0;font:inherit;letter-spacing:inherit;white-space:normal;overflow-wrap:break-word}
+#sectionFlyout .fly-primary .ds-icon{flex:none;width:.72em;height:.72em;align-self:center}
+#sectionFlyout :is(.fly-grid h2,.fly-primary small,.matrix-related>h2){display:block;margin:0;color:var(--ui-muted);font:var(--menu-label);letter-spacing:.01em;text-transform:none}
+#sectionFlyout .fly-list{gap:0;align-content:start}
+#sectionFlyout :is(.fly-list,.matrix-links,.matrix-related)>a,#sectionFlyout .matrix-related>div>a{
+ margin:0;padding:4px 0;min-width:0;min-height:0;color:var(--ui-fg);background:none;border:0;border-radius:0;box-shadow:none;
+ font:var(--menu-link);letter-spacing:-.012em;white-space:normal;overflow-wrap:anywhere;text-align:start;text-decoration:none
+}
+#sectionFlyout :is(.fly-list,.matrix-links)>a{display:block}
+#sectionFlyout .fly-grid:not(:has(.is-long)) .fly-list>a:first-child{padding-block-start:0}
+#sectionFlyout .nav-link:is(:hover,:focus-visible),#sectionFlyout .fly-return button:is(:hover,:focus-visible),#topMenu :is(a,button):is(:hover,:focus-visible){color:var(--ui-brand);text-decoration:underline;text-underline-offset:.2em}
+#sectionFlyout :is(a,button):focus-visible,#topMenu :is(a,button):focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+#sectionFlyout .fly-return{margin-block:8px 0}
+#sectionFlyout .fly-return button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;color:var(--ui-brand);font:500 14px/20px var(--ed-face)}
+#sectionFlyout .fly-return button svg{flex:none;width:16px;height:16px}
+
+#sectionFlyout:has(.matrix-fly){max-height:min(836px,calc(100dvh - var(--p-local) - 16px));scrollbar-width:thin}
+.matrix-fly-head,.matrix-families{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--menu-gap)}
+.matrix-fly-head{padding-bottom:18px;border-bottom:1px solid var(--ui-line);align-items:start}
+.matrix-fly-head .fly-primary,.matrix-related{display:grid;align-content:start;justify-items:start;gap:9px;min-width:0}
+.matrix-related{grid-column:span 2}
+.matrix-related>div{display:flex;align-items:baseline;gap:0 24px;flex-wrap:wrap}
+#sectionFlyout .matrix-related>div>a{display:inline-flex;align-items:center;padding:0;min-height:28px}
+.matrix-families{row-gap:24px;padding-top:21px}
+.matrix-family{min-width:0}
+.matrix-family h2{color:var(--ui-fg);margin:0 0 7px;font:500 clamp(17px,1.35vw,19px)/1.23 var(--ed-face);letter-spacing:-.02em}
+.matrix-links{display:grid;align-content:start}
+#sectionFlyout .matrix-links>a{font-size:15px;line-height:20px;padding:3px 0;color:var(--ui-muted)}
+#sectionFlyout .matrix-links>a:is(:hover,:focus-visible){color:var(--ui-brand);text-decoration:underline}
+.matrix-fly-head .fly-title,.matrix-related,.matrix-families{min-width:0}
+#topMenu{padding-inline:0;padding-block:26px 18px}
+#topMenu :is(#navigation,.top-utilities){width:var(--content-measure);margin-inline:auto}
+#topMenu #navigation{column-gap:var(--menu-gap)}
+#navigation h2{margin:0 0 11px;font:var(--menu-label);letter-spacing:.01em}
+#navigation .dir-primary{margin-block-end:10px}
+#navigation .dir-secondary{gap:0}
+#navigation .nav-link{padding-block:4px;font:var(--menu-link);letter-spacing:-.012em;align-items:baseline;max-width:100%;overflow-wrap:anywhere}
+#navigation .dir-primary .nav-link{font:500 clamp(20px,1.7vw,24px)/1.17 var(--ed-face);letter-spacing:-.025em;padding-top:0}
+#navigation .nav-link small{flex:none;font:400 12px/16px var(--ed-face);font-variant-numeric:tabular-nums}
+#topMenu .top-utilities{gap:4px 24px;align-items:center;margin-top:20px;padding-top:10px}
+#topMenu .top-utilities button,#topMenu .top-utilities #storageDescription{font:400 13px/18px var(--ed-face);letter-spacing:0}
+#topMenu .top-utilities button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+@media(min-width:761px) and (max-width:1020px){
+ #sectionFlyout .fly-grid:not(:has(.is-long)){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column}
+ #sectionFlyout .fly-grid:not(:has(.is-long))>:is(section,.fly-primary){display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:start;align-content:start}
+}
+@media(max-width:1020px){
+ .matrix-fly-head,.matrix-families{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .matrix-related{grid-column:auto}
+ #navigation li:has(>.dir-deep){grid-template-columns:minmax(0,1fr) 44px}
+ #navigation .dir-deep{width:44px;height:44px;min-width:44px}
+}
+@media(max-width:760px){
+ #sectionFlyout{max-height:calc(100dvh - var(--p-local) - 8px)}
+ #sectionFlyout:has(.matrix-fly){max-height:calc(100dvh - var(--p-local) - 8px)}
+ #sectionFlyout .fly-grid:not(:has(.is-long)){display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:18px;padding:8px 0 24px}
+ #sectionFlyout .fly-grid:not(:has(.is-long))>:is(.fly-primary,section){display:block;grid-row:auto;margin:0}
+ #sectionFlyout .fly-grid:not(:has(.is-long)) h2,#sectionFlyout .fly-primary small{margin:0 0 5px}
+ #sectionFlyout .fly-grid>section{border-top:1px solid var(--ui-line);padding-top:14px}
+ #sectionFlyout :is(.matrix-fly-head,.matrix-families){grid-template-columns:minmax(0,1fr)}
+ #sectionFlyout .matrix-fly{padding:8px 0 24px}
+ .matrix-fly-head{gap:14px;padding-bottom:12px}
+ .matrix-fly-head .fly-primary,.matrix-related{gap:0}
+ .matrix-related>div{column-gap:18px}
+ .matrix-families{padding-top:16px;row-gap:17px}
+ .matrix-family+.matrix-family{border-top:1px solid var(--ui-line);padding-top:16px}
+ #sectionFlyout .matrix-family h2{font-size:18px;margin:0}
+ #sectionFlyout .fly-grid .fly-list>a,#sectionFlyout .matrix-links>a,#sectionFlyout .matrix-related>div>a,#sectionFlyout .fly-return button,#sectionFlyout .fly-primary>a{display:flex;align-items:center;min-height:44px;padding-block:6px}
+ #sectionFlyout .fly-grid:not(:has(.is-long)) .fly-list>a:first-child{padding-block-start:6px}
+ #topMenu{padding-block:6px 12px}
+ #topMenu #navigation h2{margin:0}
+ #navigation .dir-toggle{min-height:48px;line-height:22px}
+ #navigation .dir-links{padding:0 0 10px}
+ #navigation .dir-primary{margin-bottom:2px}
+ #navigation .nav-link,#navigation .dir-primary .nav-link{min-height:44px;padding-block:7px;align-items:center}
+ #topMenu .top-utilities{margin-top:8px}
+ #topMenu .top-utilities button{min-height:44px}
+}
