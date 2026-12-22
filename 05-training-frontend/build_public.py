@@ -7,7 +7,7 @@ import json
 root = Path(__file__).resolve().parent
 public = root / "public"
 assets = (
-    "type.css", "editorial.css", "section-wheel.js", "index.html", "styles.css", "apple-polish.css", "locale.js", "model.js", "workspace.js", "hypotheses-graph.js",
+    "type.css", "theme.js", "neutral.css", "editorial.css", "section-wheel.js", "index.html", "styles.css", "apple-polish.css", "locale.js", "model.js", "workspace.js", "hypotheses-graph.js",
     "data/hypotheses-graph.json",
     "assets/quant/index.html", "assets/quant/index-en.html", "assets/quant/locale.js", "assets/quant/report-editorial.css", "assets/quant/report.css", "assets/quant/report.js",
     "assets/h06-admissions/home.png", "assets/h06-admissions/application.png",
@@ -15,7 +15,7 @@ assets = (
     "data/matrix.json", "data/discovery.json", "data/locales-en.json", "data/discovery-en.json",
     "data/deploy1-matrix.json", "data/qualitative-analysis.json",
 )
-assets += tuple(str(path.relative_to(root)) for folder in ("assets/type", "assets/plates") for path in sorted((root / folder).iterdir()) if path.suffix in {".svg", ".woff2", ".txt"})
+assets += tuple(str(path.relative_to(root)) for folder in ("assets/type",) for path in sorted((root / folder).iterdir()) if path.suffix in {".svg", ".woff2", ".txt"})
 public.mkdir(exist_ok=True)
 for relative in assets:
     destination = public / relative

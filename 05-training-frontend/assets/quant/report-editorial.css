@@ -1,6 +1,6 @@
 /* The standalone RU/EN report shares the workspace type and whitespace.
    The quantitative markup, chart paths, matrices, labels and handlers are untouched. */
-:root{font:400 16px/1.65 var(--ed-face);background:var(--ed-paper);--ink:var(--ed-ink);--mute:var(--ed-muted);--line:var(--ed-line);--blue:#005bb8}
+:root{font:400 16px/1.65 var(--ed-face);background:var(--ed-paper);--ink:var(--ed-ink);--mute:var(--ed-muted);--line:var(--ed-line);--blue:var(--ui-fg)}
 body{background:var(--ed-paper);color:var(--ed-ink)}
 main{max-width:1160px;margin:auto;padding:0 var(--ed-pad) 100px}
 .report-nav{border-color:var(--ed-line);margin-bottom:clamp(56px,8vw,120px)}
@@ -17,10 +17,10 @@ p,.reads p,.verdict p{max-width:720px;font:400 16px/1.65 var(--ed-face);color:va
 .summarydata strong{font:400 clamp(28px,4vw,50px)/1 var(--ed-face);letter-spacing:-.02em}
 nav.toc a{background:transparent;border:0;border-bottom:1px solid var(--ed-line);border-radius:0;font:400 17px/1.3 var(--ed-face)}
 nav.toc a small{font-weight:500;line-height:1.55}section.panel,.panel+.panel{margin-top:clamp(50px,7vw,100px);border-color:var(--ed-line)}
-.figure,.method,.verdict{margin-block:clamp(18px,2.8vw,40px);padding:clamp(14px,2.8vw,38px)}.wrap{border:1px solid var(--ed-line);background:#fffdf9;border-radius:6px}
+.figure,.method,.verdict{margin-block:clamp(18px,2.8vw,40px);padding:clamp(14px,2.8vw,38px)}.wrap{border:1px solid var(--ed-line);background:var(--ui-canvas);border-radius:6px}
 .chart .axis,.chart .node text,.chart text{font-family:var(--ed-face)}
 .chart .axis{font-weight:500}.status,.actions,.reads{font-family:var(--ed-face)}.actions button,.pairpick{font-family:var(--ed-face)}
-th,td{font:400 14px/1.5 var(--ed-face);border-color:var(--ed-line)}th{font-weight:500;background:#ebe8e3}.verdict div{border-color:var(--ed-line)}
+th,td{font:400 14px/1.5 var(--ed-face);border-color:var(--ed-line)}th{font-weight:500;background:var(--ui-surface)}.verdict div{border-color:var(--ed-line)}
 .report-languages{background:var(--ed-soft)}
 @media(max-width:670px){main{padding-inline:17px}.report-nav{margin-bottom:44px}.figure,.method,.verdict{padding:16px 12px}.summarydata div{min-width:0}.panel>h2{font-size:30px}}
-@media print{body,:root,.figure,.method,.verdict{background:white}main{max-width:none;padding:0}.panel{margin-top:0}}
+@media print{body,:root,.figure,.method,.verdict{background:var(--ui-canvas)}main{max-width:none;padding:0}.panel{margin-top:0}}
