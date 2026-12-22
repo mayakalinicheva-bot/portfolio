@@ -8,7 +8,8 @@ The canvas is white in light mode, neutral charcoal in dark mode. Neither theme 
 | `--ui-surface` | Input fields, menu controls, hovered rows | A tile behind every section |
 | `--ui-fg`, `--ui-muted` | Title/body; dates, counts and secondary labels | Unreadable captions or placeholder text |
 | `--ui-line` | One hairline between records or groups | Boxes around headings, multiple nested dividers |
-| `--ui-active`, `--ui-on-active` | Primary action. A filter/language/current page uses an underline | A badge for every category |
+| `--ui-active`, `--ui-on-active` | Neutral contrast and supporting controls | Encoded research states |
+| `--ui-brand`, `--ui-brand-hover`, `--ui-on-brand` | Primary actions, active navigation, keyboard focus, inline links and one selected orbital folio; deep blue on white, brighter blue on charcoal | Tile backgrounds, content tags, graph node/series classification |
 | `--ui-focus` | Keyboard focus ring | Decoration |
 | `--ui-feedback` | Explicit text for status, saving, errors | Status indicated solely by color |
 | `--ui-axis`, `--ui-graph-edge` + data series | Legible chart text and edges. Graph node types and Sankey series retain meaningful color and text legends | Recoloring information to decorate the interface |

@@ -11,10 +11,14 @@
   <link rel="stylesheet" href="type.css">
   <link rel="stylesheet" href="editorial.css">
   <link rel="stylesheet" href="neutral.css">
+  <link rel="stylesheet" href="views.css">
+  <script src="navigation.js" defer></script>
   <script src="section-wheel.js" defer></script>
   <script src="locale.js" defer></script>
   <script src="model.js" defer></script>
   <script src="hypotheses-graph.js" defer></script>
+  <link rel="stylesheet" href="search.css">
+  <script src="search.js" defer></script>
   <script src="workspace.js" defer></script>
 </head>
 <body>
@@ -30,9 +34,12 @@
         <button class="search-launch" data-action="search" aria-label="Найти в пространстве"><span id="searchIcon"></span><span>Найти в пространстве</span><kbd>⌘ K</kbd></button>
         <button class="button primary" data-action="create" aria-label="Создать"><span aria-hidden="true">+</span><span class="create-name">Создать</span></button>
       </div>
+      <button type="button" class="nav-veil" tabindex="-1" aria-hidden="true" hidden></button>
+      <nav class="section-flyout" id="sectionFlyout" aria-label="Подразделы" hidden></nav>
       <div class="top-menu" id="topMenu" hidden>
         <div class="top-menu-context"><button class="icon-button" data-action="back" aria-label="Назад" title="Назад" id="backButton"></button><div class="breadcrumbs" id="breadcrumbs"></div></div>
         <nav id="navigation" aria-label="Разделы"></nav>
+        <div id="compactSections"></div>
         <div class="top-utilities"><button data-action="export" id="backupButton"></button><button data-action="import" id="importButton"></button><span id="storageDescription" role="status">Загрузка рабочего пространства…</span></div>
       </div>
     </header>

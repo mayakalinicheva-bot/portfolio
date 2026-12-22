@@ -62,8 +62,11 @@
   }
   const sources=new WeakMap(),documentsByTitle=new Map();
   function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return h.toString(16).padStart(8,'0');}
-  function edition(row){
-    if(!row||!isEnglish)return null;const item=documents[row.id];if(!item||!item.body||typeof row.body!=='string')return null;
+  // Search must see the same approved English edition regardless of display language.
+  function searchEnglish(s){return typeof s==='string'?((Object.hasOwn(lookup,s.trim())&&lookup[s.trim()])||documentsByTitle.get(s.trim())||s):s;}
+  function edition(row){return isEnglish?searchEdition(row):null;}
+  function searchEdition(row){
+    if(!row)return null;const item=documents[row.id];if(!item||!item.body||typeof row.body!=='string')return null;
     const last=sources.get(row);if(last&&last.body===row.body)return last.ok?item:null;
     const ok=hash(row.body)===item.sourceBodyHash;sources.set(row,{body:row.body,ok});return ok?item:null;
   }
@@ -95,7 +98,7 @@
     if(isEnglish&&!loaded){isEnglish=false;if(persist)try{localStorage.setItem(key,'false')}catch{};paintSwitch();const msg=document.querySelector('#toast');if(msg)msg.textContent='Не удалось загрузить перевод. Попробуйте ещё раз.';}
     window.dispatchEvent(new CustomEvent('discovery:locale'));apply(document.body);
   }
-  window.DiscoveryLocale={get isEnglish(){return isEnglish},get ready(){return ready},t:translate,edition,readBody,title,matches,apply,initTerms,hash};
+  window.DiscoveryLocale={get isEnglish(){return isEnglish},get ready(){return ready},t:translate,edition,searchEdition,searchEnglish,readBody,title,matches,apply,initTerms,hash};
   paintSwitch();
   document.addEventListener('click',e=>{if(e.target.closest('[data-locale-toggle]'))set(!isEnglish);});
   window.addEventListener('storage',e=>{if(e.key===key)set(e.newValue==='true',false)});

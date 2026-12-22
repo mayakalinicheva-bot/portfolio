@@ -7,7 +7,7 @@ import json
 root = Path(__file__).resolve().parent
 public = root / "public"
 assets = (
-    "type.css", "theme.js", "neutral.css", "editorial.css", "section-wheel.js", "index.html", "styles.css", "apple-polish.css", "locale.js", "model.js", "workspace.js", "hypotheses-graph.js",
+    "type.css", "theme.js", "views.css", "navigation.js", "neutral.css", "editorial.css", "section-wheel.js", "search.js", "search.css", "index.html", "styles.css", "apple-polish.css", "locale.js", "model.js", "workspace.js", "hypotheses-graph.js",
     "data/hypotheses-graph.json",
     "assets/quant/index.html", "assets/quant/index-en.html", "assets/quant/locale.js", "assets/quant/report-editorial.css", "assets/quant/report.css", "assets/quant/report.js",
     "assets/h06-admissions/home.png", "assets/h06-admissions/application.png",

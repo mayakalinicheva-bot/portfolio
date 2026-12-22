@@ -32,7 +32,11 @@ function lookup(ref){return M.resolve(state,ref)}
 function titleRef(ref){const item=lookup(ref);return item?M.recordTitle(item.kind,item.row):'Недоступный материал'}
 function linksFor(row){return Array.isArray(row.links)?row.links:[]}
 function recordHref(kind,row){return uri(kind,M.recordId(kind,row))}
-function textPreview(row){const en=L.edition(row);if(en)return (en.summary||en.body).replace(/[#*`>]/g,'').slice(0,140);return (row.description||row.assumption||row.question||row.body||'Добавьте описание и основания.').replace(/[#*`>]/g,'').slice(0,140)}
+function textPreview(row){
+  const en=L.edition(row),source=(en?(en.summary||en.body):row.description||row.assumption||row.question||row.body||'Добавьте описание и основания.').replace(/[#*`>]/g,'').replace(/\s+/gu,' ').trim();
+  if(source.length<=180)return source;const sample=source.slice(0,181),cut=sample.lastIndexOf(' ');
+  return sample.slice(0,cut>120?cut:180).replace(/[,;:.\s]+$/u,'')+'…';
+}
 
 function storageRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
 async function cloudRequest(path,options={}){const response=await fetch(path,{...options,headers:{Authorization:'Bearer '+cloudToken,...options.headers}});const result=await response.json();if(!response.ok){const error=Error(result.error||'Ошибка облака');error.status=response.status;throw error}return result}
@@ -91,19 +95,42 @@ async function flush(){
   finally{saving=false;if(dirty&&generation!==gen&&!blocked)saveTimer=setTimeout(flush,150)}
 }
 function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
-let graphHypothesesCount = null;
-fetch('data/hypotheses-graph.json').then(r=>{if(!r.ok)throw Error('Graph unavailable');return r.json()}).then(data=>{graphHypothesesCount=new Set(data.nodes.filter(n=>n.type==='H').map(n=>n.canonicalId||n.id)).size;if(state){if(route.kind==='researchHub')render();else nav()}}).catch(()=>{});
+let graphHypothesesCount = null,graphMenuNodes=[],searchGraphNodes=[];
+fetch('data/hypotheses-graph.json').then(r=>{if(!r.ok)throw Error('Graph unavailable');return r.json()}).then(data=>{searchGraphNodes=data.nodes;refreshOpenSearch();graphMenuNodes=data.nodes.filter(n=>n.type==='H');graphHypothesesCount=new Set(graphMenuNodes.map(n=>n.canonicalId||n.id)).size;if(state){if(route.kind==='researchHub')render();else nav()}}).catch(()=>{});
 const sectionGroups=[['ПРОСТРАНСТВО',['home','documents','hypotheses','research','decisions']],['Интервью',['researchHub','researchPlan','researchInterviews','researchSurveys','researchAnalysis']],['МОДЕЛЬ ПРОДУКТА',['entities','matrix','crud']],['ОРГАНИЗАЦИЯ',['tasks','report','archive','sync']]];
+// Navigation consumes real records; labels/counts may change without breaking routes.
+function sectionFlyout(kind){
+  const en=L.isEnglish,txt=(ru,eng)=>en?eng:ru,routeLink=k=>[L.t(titleFor(k)),uri(k)],recordLink=(k,r)=>[L.t(displayTitle(k,r)),recordHref(k,r)];
+  const columns=[],add=(ru,eng,links)=>{if(links.length)columns.push([txt(ru,eng),links])};
+  if(kind==='documents'){
+    const docs=alive('documents'),cats=[...new Set(docs.map(x=>x.category).filter(Boolean))];
+    add('Категории','Categories',cats.map(c=>[L.t(c),uri('documents','',{category:c})]));
+    add('Связанные разделы','Related sections',['report','archive'].map(routeLink));
+  }else if(kind==='researchHub'){
+    add('Исследование','Research',['researchPlan','researchInterviews','researchSurveys','researchAnalysis'].map(routeLink));
+    add('Материалы','Materials',[routeLink('research'),[txt('Потоки ответов студентов','Student response flows'),'assets/quant/index'+(en?'-en':'')+'.html']]);
+  }else if(kind==='hypotheses'){
+    const hs=graphMenuNodes.map(n=>[(n.displayId||n.id)+' · '+L.t(n.shortTitle),uri('hypotheses','',{node:n.id})]);
+    add('Гипотезы 01—04','Hypotheses 01–04',hs.slice(0,4));add('Гипотезы 05—08','Hypotheses 05–08',hs.slice(4));
+  }else if(kind==='entities'){
+    add('Сущности продукта','Product entities',alive('entities').map(r=>recordLink('entities',r)));
+    add('Связанные разделы','Related sections',['matrix','crud'].map(routeLink));
+  }else if(kind==='matrix'){
+    const blocks=[...new Set(alive('matrix').map(x=>x.B).filter(Boolean))];
+    add('Блоки матрицы','Requirement blocks',blocks.map(b=>[L.t(b),uri('matrix','',{block:b})]));
+    add('Связанные разделы','Related sections',['entities','crud','decisions'].map(routeLink));
+  }
+  return '<div class="fly-grid"><div class="fly-primary"><small>'+txt('Обзор раздела','Explore section')+'</small><a class="nav-link" href="'+uri(kind)+'">'+esc(L.t(titleFor(kind)))+'<span aria-hidden="true"> ↗</span></a></div>'+columns.map(([label,links])=>'<section><h2>'+esc(label)+'</h2><div class="fly-list'+(links.length>8?' is-long':'')+'">'+links.map(([text,url])=>'<a class="nav-link" href="'+esc(url)+'">'+esc(text)+'</a>').join('')+'</div></section>').join('')+'</div>';
+}
 function nav(){
+  window.DiscoveryNavigation.update(sectionFlyout);
   const item=k=>{const count=k==='hypotheses'?(graphHypothesesCount??''):M.kinds.includes(k)?alive(k).length:k==='report'?state.reportItems.filter(r=>lookup(r)&&!lookup(r).row.archived).length:k==='sync'&&cloud?proposals.filter(p=>p.status==='pending').length:'';
     return '<a class="nav-link" href="'+uri(k)+'"'+(route.kind===k?' aria-current="page"':'')+'><span>'+esc(titleFor(k))+'</span><small>'+esc(String(count))+'</small></a>';};
+  $('#compactSections').innerHTML=['documents','researchHub','hypotheses','entities','matrix'].map(k=>'<details><summary>'+esc(L.t(titleFor(k)))+'</summary>'+sectionFlyout(k)+'</details>').join('');
   $('#navigation').innerHTML=sectionGroups.map(([t,ks])=>'<section><h2>'+esc(t)+'</h2>'+ks.map(item).join('')+'</section>').join('');
   document.querySelectorAll('.top-shortcuts .nav-link').forEach(link=>{if(link.getAttribute('href')===uri(route.kind))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')});
 }
-function topMenu(open,restore=false){const panel=$('#topMenu'),btn=$('[data-action="menu"]');panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(restore)btn.focus({preventScroll:true});}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#topMenu').hidden){e.preventDefault();topMenu(false,true)}});
-document.addEventListener('pointerdown',e=>{if(!$('#topMenu').hidden&&!e.target.closest('.topbar'))topMenu(false)});
-document.addEventListener('focusin',e=>{if(!$('#topMenu').hidden&&!e.target.closest('.topbar'))topMenu(false)});
+function topMenu(open,restore=false){if(open)window.DiscoveryNavigation.allSections(true,restore);else window.DiscoveryNavigation.close(restore)}
 function breadcrumbs(){const row=currentRecord();$('#breadcrumbs').innerHTML='<a class="root-crumb" href="'+uri('home')+'">Рабочее пространство</a><span class="root-crumb">/</span>'+(row?'<a href="'+uri(route.kind)+'">'+titleFor(route.kind)+'</a><span>/</span><b>'+esc(M.recordTitle(route.kind,row))+'</b>':'<b>'+titleFor(route.kind)+'</b>');$('#backButton').disabled=route.kind==='home'&&!(history.state?.discoveryDepth>0)}
 let previewIdentity='';
 function render(){if(!state)return;route=parseRoute();const previewKey=route.kind+'/'+route.id+'/'+L.isEnglish+'/'+L.ready;if(previewIdentity!==previewKey){previewIdentity=previewKey;preview=Boolean(route.kind==='documents'&&route.id&&L.edition(currentRecord()));}nav();breadcrumbs();let html;const row=currentRecord();if(route.id&&M.kinds.includes(route.kind))html=row?detailView(route.kind,row):empty('Материал не найден. Он мог быть удалён из импортированной копии.',button('Вернуться к разделу','parent'));else if(route.kind==='home')html=homeView();else if(route.kind==='hypotheses')html='<div id="hypothesesGraph"></div>';else if(route.kind==='researchHub')html=researchHubView();else if(route.kind==='researchPlan')html=researchPlanView();else if(route.kind==='researchInterviews')html=researchInterviewsView();else if(route.kind==='researchAnalysis')html=qualitativeAnalysisView();else if(route.kind==='researchSurveys')html=researchSubsectionView(route.kind);else if(route.kind==='matrix')html=matrixView();else if(route.kind==='crud')html=crudView();else if(route.kind==='report')html=reportView();else if(route.kind==='archive')html=archiveView();else if(route.kind==='sync')html=syncView();else html=collectionView(route.kind);window.SectionWheel.destroy();$('#content').innerHTML=html;if(route.kind==='home')window.SectionWheel.mount($('#content .section-wheel'));if(route.kind==='hypotheses'){if(window.HypothesesGraph)window.HypothesesGraph.mount($('#hypothesesGraph'));else $('#hypothesesGraph').innerHTML='<div class="hg-loading" role="alert">Не удалось загрузить граф. Обновите страницу.</div>'}if(route.kind==='researchAnalysis'){bindQualitativeTypography($('#content .qa-page'));initQualitativePanels();}}
@@ -219,7 +246,12 @@ function homeView(){
 }
 
 function searchToolbar(rows,kind){const q=getParam('q'),status=getParam('status');const statuses=[...new Set(alive(kind).map(r=>r.status||r.N).filter(Boolean))];return '<div class="toolbar"><label class="filter-search">'+icon('search')+'<input aria-label="Поиск в разделе" data-filter="q" value="'+esc(q)+'" placeholder="Найти в разделе…"></label><select class="filter-select" data-filter="status" aria-label="Статус"><option value="">Все статусы</option>'+statuses.map(s=>'<option '+(s===status?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select><span class="result-count">Материалов: '+rows.length+'</span></div>'}
-function filtered(kind){const q=getParam('q').toLowerCase(),status=getParam('status');return alive(kind).filter(r=>(!q||Object.values(r).join(' ').toLowerCase().includes(q)||L.matches(r,q,seedState))&&(!status||(r.status||r.N)===status))}
+function filtered(kind){
+  const q=getParam('q'),status=getParam('status');
+  if(q.trim())ensureSearchEditions();
+  const rows=q.trim()?currentSearchIndex().find(q,kind).map(hit=>hit.record.row):alive(kind);
+  return status?rows.filter(r=>(r.status||r.N)===status):rows;
+}
 function displayTitle(kind,row){return kind==='documents'&&L.isEnglish?L.title(row,seedState?.documents):M.recordTitle(kind,row)}
 function card(kind,row,index){return '<a class="card '+(kind==='entities'?'entity-card':'document-card')+'" href="'+recordHref(kind,row)+'"><span class="catalog-no" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span><div class="document-info"><h3>'+esc(displayTitle(kind,row))+'</h3><p>'+esc(textPreview(row))+'</p><div class="card-meta">'+pill(row.status)+'<span>'+esc(kind==='entities'?(row.blocks||[]).length+' блоков':row.category||dateLabel(row.updatedAt))+'</span></div></div></a>'}
 function collectionView(kind){
@@ -271,7 +303,7 @@ function detailView(kind,row){
 function matrixView(){let rows=filtered('matrix'),block=getParam('block');if(block)rows=rows.filter(r=>r.B===block);const entity=state.entities.find(e=>e.id===getParam('entity'));
   return (entity?'<a class="text-link back-link" href="'+recordHref('entities',entity)+'">'+icon('back')+'К сущности «'+esc(entity.title)+'»</a>':'')+heading('Матрица требований',M.config.matrix.desc,button('+ Требование','new','primary','data-kind="matrix"'))+searchToolbar(rows,'matrix')+'<div class="toolbar"><select class="filter-select" data-filter="block" aria-label="Блок матрицы"><option value="">Все блоки</option>'+[...new Set(alive('matrix').map(r=>r.B))].map(b=>'<option '+(block===b?'selected':'')+'>'+esc(b)+'</option>').join('')+'</select>'+(block?button('Сбросить фильтр','clear-filters','quiet small'):'')+'</div><div class="card table-wrap"><table class="matrix-table requirements-table"><thead><tr><th>ID</th><th>Элемент / функция</th><th>Блок</th><th>Статус решения</th><th>Открытые вопросы</th><th></th></tr></thead><tbody>'+rows.map(r=>'<tr><td><a class="row-id" href="'+recordHref('matrix',r)+'">'+esc(r.A)+'</a></td><td><a class="row-title" href="'+recordHref('matrix',r)+'">'+esc(r.C)+'</a><small>'+esc(r.D)+'</small></td><td>'+esc(r.B)+'</td><td>'+pill(r.N)+'</td><td class="question-cell">'+esc((r.P||'—').slice(0,95))+'</td><td><a class="icon-button" href="'+recordHref('matrix',r)+'" aria-label="Открыть '+esc(r.A)+'">'+icon('arrow')+'</a></td></tr>').join('')+'</tbody></table>'+(rows.length?'':empty('Требований по этим фильтрам нет.'))+'<div class="table-footer"><span>Показано '+rows.length+' из '+alive('matrix').length+'</span><span>Нажми на название, чтобы открыть все поля</span></div></div>';
 }
-function crudView(){const role=getParam('role','Student'),scope=getParam('owner','any'),objectState=getParam('state','any'),mode=getParam('mode','entities'),q=getParam('q').toLowerCase();const kind=mode==='matrix'?'matrix':'entities',objects=alive(kind).filter(r=>M.recordTitle(kind,r).toLowerCase().includes(q)||L.matches(r,q,seedState)),roleLabels={Student:'Студент',Teacher:'Преподаватель',Moderator:'Модератор',Administrator:'Администратор',Guest:'Гость'};
+function crudView(){const role=getParam('role','Student'),scope=getParam('owner','any'),objectState=getParam('state','any'),mode=getParam('mode','entities'),q=getParam('q').toLowerCase();const kind=mode==='matrix'?'matrix':'entities',objects=filtered(kind),roleLabels={Student:'Студент',Teacher:'Преподаватель',Moderator:'Модератор',Administrator:'Администратор',Guest:'Гость'};
   return heading('CRUD по ролям','Проверяй права с учётом владельца и состояния объекта. Неопределённость отмечается отдельно от запрета.')+'<div class="roles">'+M.roles.map(r=>'<button class="role-button '+(r===role?'active':'')+'" data-action="role" data-role="'+r+'">'+esc(roleLabels[r]||r)+'</button>').join('')+'</div><div class="toolbar"><select class="filter-select" data-filter="mode" aria-label="Тип объектов"><option value="entities" '+(mode==='entities'?'selected':'')+'>Сущности</option><option value="matrix" '+(mode==='matrix'?'selected':'')+'>Элементы матрицы</option></select><select class="filter-select" data-filter="owner" aria-label="Владелец объекта">'+[['any','Любой владелец'],['own','Свой объект'],['other','Чужой объект']].map(([v,l])=>'<option value="'+v+'" '+(scope===v?'selected':'')+'>'+l+'</option>').join('')+'</select><select class="filter-select" data-filter="state" aria-label="Состояние объекта">'+[['any','Любое состояние'],['draft','Черновик'],['published','Опубликован'],['moderation','На модерации']].map(([v,l])=>'<option value="'+v+'" '+(objectState===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="info-banner">'+icon('info')+'Каждая комбинация роли, владельца и состояния хранится отдельно. Разрешения здесь — спецификация для обсуждения.</div><div class="card table-wrap"><table class="matrix-table crud-table"><thead><tr><th>Объект</th><th>C · Создать</th><th>R · Читать</th><th>U · Изменить</th><th>D · Удалить</th><th>Условия</th></tr></thead><tbody>'+objects.map(row=>{const base=JSON.stringify([kind,M.recordId(kind,row),role,scope,objectState]);return '<tr><td><a href="'+recordHref(kind,row)+'" class="row-title">'+esc(M.recordTitle(kind,row))+'</a></td>'+['C','R','U','D'].map(action=>{let value=state.crud[base+':'+action];if(value===undefined&&kind==='matrix'&&scope==='any'&&objectState==='any')value=state.crud[row.C+'::'+role+'::'+action];if(value===true)value='yes';if(value===false)value='no';return '<td><select class="crud-select" data-crud="'+esc(base+':'+action)+'" aria-label="'+action+' — '+esc(M.recordTitle(kind,row))+'">'+[['','Не решено'],['yes','Разрешено'],['no','Запрещено'],['conditional','С условиями']].map(([v,l])=>'<option value="'+v+'" '+((value||'')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></td>'}).join('')+'<td><input class="crud-note" aria-label="Условия для '+esc(M.recordTitle(kind,row))+'" data-crud="'+esc(base+':note')+'" value="'+esc(state.crud[base+':note']||'')+'" placeholder="Уточнить условие…"></td></tr>'}).join('')+'</tbody></table></div>';
 }
 
@@ -312,8 +344,70 @@ function download(name,text,type='application/json'){const url=URL.createObjectU
 function exportState(){download('portfolio-discovery-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'portfolio-discovery',version:2,exportedAt:new Date().toISOString(),state},null,2));toast('Резервная копия скачана')}
 function downloadRecord(){const row=currentRecord(),kind=route.kind;if(!row)return;let text=kind==='documents'?'# '+row.title+'\n\n'+row.body:M.report({...state,reportItems:[M.reference(kind,row)]});download((M.recordId(kind,row).replace(/[^a-zA-Z0-9_-]/g,'_')||'document')+'.md',text,'text/markdown;charset=utf-8')}
 async function downloadReport(){await flush();if(server&&!dirty&&!blocked){try{const result=await fetch('/api/report');if(!result.ok)throw Error();download('discovery-report.md',await result.text(),'text/markdown;charset=utf-8');return}catch{}}download('discovery-report.md',M.report(state),'text/markdown;charset=utf-8');toast('Скачан отчёт из текущей рабочей копии')}
-function searchDialog(){modal('Поиск по всему Discovery','<input class="dialog-search" id="globalSearch" placeholder="Документ, требование, фрагмент текста…" aria-label="Поиск по всему пространству"><div class="search-results" id="searchResults"></div>');$('#globalSearch').focus();globalSearch('')}
-function globalSearch(query){const term=query.trim().toLowerCase(),results=[];for(const kind of M.kinds)for(const row of alive(kind))if(term?(Object.values(row).join(' ').toLowerCase().includes(term)||L.matches(row,term,seedState)):kind==='documents')results.push({kind,row});$('#searchResults').innerHTML=results.slice(0,35).map(({kind,row})=>'<a class="search-result" href="'+recordHref(kind,row)+'">'+icon(M.config[kind].icon)+'<span><strong>'+esc(displayTitle(kind,row))+'</strong><small>'+titleFor(kind)+' · '+esc(row.status||row.N||'')+'</small></span></a>').join('')||empty('Ничего не найдено. Попробуй другую формулировку.')}
+// Session-only index: invalidate on workspace edits, imports, graph arrival and locale readiness.
+let searchCache=null, searchEditionsPending=false, searchEditionsFailed=false, searchCursor=-1, searchLimit=30;
+function currentSearchIndex(){
+  if(!searchCache||searchCache.state!==state||searchCache.seed!==seedState||searchCache.generation!==generation||searchCache.graph!==searchGraphNodes||searchCache.ready!==L.ready)
+    searchCache={state,seed:seedState,generation,graph:searchGraphNodes,ready:L.ready,index:DiscoverySearch.build({model:M,rows:alive,seed:seedState,groups:sectionGroups,titleFor,graph:searchGraphNodes,patterns:qualitativeAnalysis?.patterns,locale:L,uri,recordHref})};
+  return searchCache.index;
+}
+function refreshOpenSearch(){
+  const input=$('#dialog[open] #globalSearch');
+  if(input)globalSearch(input.value);
+}
+function ensureSearchEditions(){
+  if(L.ready||searchEditionsPending||searchEditionsFailed)return;
+  searchEditionsPending=true;
+  L.initTerms().then(ok=>{
+    searchEditionsPending=false;searchEditionsFailed=!ok;refreshOpenSearch();
+    if(ok&&state&&getParam('q')&&document.querySelector('[data-filter="q"]')){
+      const field=document.activeElement,wasFocused=field?.matches('[data-filter="q"]'),start=field?.selectionStart,end=field?.selectionEnd;
+      render();if(wasFocused){const fresh=document.querySelector('[data-filter="q"]');fresh?.focus({preventScroll:true});fresh?.setSelectionRange(start,end);}
+    }
+  });
+}
+const searchText=(ru,en)=>L.isEnglish?en:ru;
+function searchDialog(){
+  if(!state)return;
+  if($('#dialog[open] #globalSearch')){$('#globalSearch').focus();return;}
+  searchEditionsFailed=false;searchLimit=30;
+  modal(searchText('Поиск по всему Discovery','Search Discovery'),
+    '<input class="dialog-search" id="globalSearch" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="searchResults" aria-expanded="true" autocomplete="off" spellcheck="false" placeholder="'+searchText('Название, ID или слова из текста…','Title, ID or words from the text…')+'" aria-label="'+searchText('Поиск по всему пространству','Search the workspace')+'"><p id="searchStatus" class="discovery-search-status" aria-live="polite"></p><div class="search-results" id="searchResults" role="listbox" aria-label="'+searchText('Результаты','Results')+'"></div><div id="searchMore"></div>');
+  const input=$('#globalSearch');input.focus();ensureSearchEditions();globalSearch('');
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    const entries=[...$('#searchResults').querySelectorAll('[role="option"]')];
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDialog();return;}
+    if(!entries.length)return;
+    if(e.key==='Enter'){e.preventDefault();entries[Math.max(searchCursor,0)].click();return;}
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();searchCursor=e.key==='ArrowDown'?Math.min(searchCursor+1,entries.length-1):(searchCursor<0?entries.length-1:Math.max(0,searchCursor-1));
+    entries.forEach((a,i)=>a.setAttribute('aria-selected',String(i===searchCursor)));
+    const a=entries[searchCursor];input.setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'});
+  };
+}
+function globalSearch(query){
+  const field=$('#dialog[open] #globalSearch');if(!field||!state)return;
+  const asked=Boolean(query.trim());
+  const hits=asked?currentSearchIndex().find(query):DiscoverySearch.sections({model:M,groups:sectionGroups,titleFor,locale:L,uri}).map(record=>({record,method:null}));
+  const display=hits.slice(0,searchLimit);searchCursor=-1;field.removeAttribute('aria-activedescendant');
+  const more=$('#searchMore'),count=$('#searchStatus');
+  // Reopening the exact same deep link must restore a manually closed card.
+  $('#searchResults').onclick=e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){
+    e.preventDefault();closeDialog();if(getParam('node')||getParam('pattern'))render();
+  }};
+
+  count.textContent=(asked?(hits.length?searchText('Найдено: ','Results: ')+hits.length:searchText('Совпадений нет. Попробуй другое слово или ID.','No matches. Try a different word or ID.')):searchText('Перейти в раздел','Jump to a section'))+(searchEditionsFailed?searchText(' · Переводы не загрузились',' · Translations are unavailable'):'');
+  field.setAttribute('aria-expanded',String(Boolean(display.length)));
+  $('#searchResults').innerHTML=display.map(({record:r,method},i)=>{
+    const label=L.isEnglish?r.en:r.ru,href=L.isEnglish&&r.type==='report'?r.url.replace('index.html','index-en.html'):r.url;
+    const group=r.type==='section'?searchText('Раздел','Section'):r.type==='node'?searchText('Граф гипотез','Hypothesis graph'):r.type==='report'?searchText('Количественный отчёт','Survey report'):L.t(titleFor(r.kind));
+    const mark=method==='fuzzy'?searchText('близкое написание','similar spelling'):method==='prefix'?searchText('по началу слова','word prefix'):'';
+    const id=r.label||((r.kind==='matrix'&&r.row)?r.row.A:'');
+    return '<a class="search-result" id="searchHit-'+i+'" role="option" aria-selected="false" tabindex="-1" href="'+esc(href)+'">'+icon(r.icon)+'<span><strong>'+esc(label)+'</strong><small>'+esc([id,group,mark].filter(Boolean).join(' · '))+'</small></span></a>';
+  }).join('');
+  more.replaceChildren();if(hits.length>display.length){const btn=document.createElement('button');btn.type='button';btn.className='button quiet small';btn.textContent=searchText('Показать ещё','Show more');btn.onclick=()=>{searchLimit+=30;globalSearch(field.value);field.focus();};more.append(btn);}
+}
 function formatText(type){const input=$('#documentBody');if(!input)return;const start=input.selectionStart,end=input.selectionEnd,selected=input.value.slice(start,end);const parts={bold:['**','**'],heading:['\n## ',''],list:['\n- ',''],quote:['\n> ','']}[type];input.setRangeText(parts[0]+(selected||'текст')+parts[1],start,end,'select');input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}
 function toggleReport(ref){if(!lookup(ref))return;state.reportItems=state.reportItems.includes(ref)?state.reportItems.filter(r=>r!==ref):[...state.reportItems,ref];changed();render();toast(state.reportItems.includes(ref)?'Материал добавлен в основной отчёт':'Материал убран из отчёта')}
 function archive(ref){const item=lookup(ref);if(!item)return;item.row.archived=!item.row.archived;item.row.updatedAt=new Date().toISOString();changed();render();toast(item.row.archived?'Материал перенесён в архив':'Материал восстановлен')}
@@ -336,9 +430,13 @@ document.addEventListener('toggle',event=>{
 },true);
 
 function initQualitativePanels(){
+  const requested=getParam('pattern');
   document.querySelectorAll('.qa-page .qa-pattern').forEach(pattern=>{
     const panel=pattern.querySelector('.qa-pattern-panel');
     if(panel)pattern.after(panel);
+    if(requested&&pattern.querySelector('.qa-pattern-id')?.textContent===requested){
+      pattern.open=true;requestAnimationFrame(()=>{if(pattern.isConnected)pattern.scrollIntoView({block:'center',behavior:'instant'});});
+    }
   });
 }
 let qualitativeTopObserver;
@@ -453,9 +551,9 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{
   const el=event.target.closest('[data-action]');if(!el){if(event.target.closest('#dialog a'))closeDialog();if(event.target.closest('.nav-link'))topMenu(false);return;}
   const action=el.dataset.action;if(action!=='menu'&&!$('#topMenu').hidden)topMenu(false);
-  if(action==='back')back();else if(action==='parent')go(route.kind);else if(action==='menu')topMenu($('#topMenu').hidden);else if(action==='create')createMenu();else if(action==='new')newRecord(el.dataset.kind);else if(action==='new-research')newResearchRecord(el.dataset.format);else if(action==='new-analysis')newAnalysisDocument();else if(action==='open-plan'){const row=findResearchPlan();if(row)go('documents',row.id)}else if(action==='research-plan-save')saveResearchPlan();else if(action==='research-retry')ensureInterviewData(true);else if(action==='research-import')chooseInterviewImport();else if(action==='open-research')go('research');else if(action==='audience')filter('audience',el.dataset.audience);else if(action==='template')newRecord('documents',Number(el.dataset.index));else if(action==='close')closeDialog();else if(action==='search')searchDialog();else if(action==='category')filter('category',el.dataset.category);else if(action==='role')filter('role',el.dataset.role);else if(action==='clear-filters'){route.params=new URLSearchParams();filter('q','');}else if(action==='export')exportState();else if(action==='import')$('#importFile').click();else if(action==='retry'){if(blocked){toast('Скачай копию, затем обнови страницу и импортируй её для разрешения конфликта.');return}flush();}else if(action==='report')go('report');else if(action==='documents')go('documents');else if(action==='sync-connect')connectDialog();else if(action==='sync-disconnect')disconnectCloud();else if(action==='sync-refresh')refreshCloud();else if(action==='sync-apply')reviewProposal(el.dataset.id,'applied');else if(action==='sync-dismiss')reviewProposal(el.dataset.id,'dismissed');else if(action==='preview'){preview=!preview;render();}else if(action==='format')formatText(el.dataset.format);else if(action==='outline'){const line=Number(el.dataset.line);preview=true;render();$('#heading-'+line)?.scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='toggle-report')toggleReport(el.dataset.ref);else if(action==='archive')archive(el.dataset.ref);else if(action==='unlink'){const row=currentRecord();row.links=linksFor(row).filter(r=>r!==el.dataset.ref);changed();render();}else if(action==='task-done'){const task=state.tasks.find(t=>t.id===el.dataset.id);if(task){task.status='Готово';task.updatedAt=new Date().toISOString();changed();render();}}else if(action==='download-record')downloadRecord();else if(action==='download-report')downloadReport();
+  if(action==='back')back();else if(action==='parent')go(route.kind);else if(action==='menu')window.DiscoveryNavigation.allSections($('#topMenu').hidden);else if(action==='create')createMenu();else if(action==='new')newRecord(el.dataset.kind);else if(action==='new-research')newResearchRecord(el.dataset.format);else if(action==='new-analysis')newAnalysisDocument();else if(action==='open-plan'){const row=findResearchPlan();if(row)go('documents',row.id)}else if(action==='research-plan-save')saveResearchPlan();else if(action==='research-retry')ensureInterviewData(true);else if(action==='research-import')chooseInterviewImport();else if(action==='open-research')go('research');else if(action==='audience')filter('audience',el.dataset.audience);else if(action==='template')newRecord('documents',Number(el.dataset.index));else if(action==='close')closeDialog();else if(action==='search')searchDialog();else if(action==='category')filter('category',el.dataset.category);else if(action==='role')filter('role',el.dataset.role);else if(action==='clear-filters'){route.params=new URLSearchParams();filter('q','');}else if(action==='export')exportState();else if(action==='import')$('#importFile').click();else if(action==='retry'){if(blocked){toast('Скачай копию, затем обнови страницу и импортируй её для разрешения конфликта.');return}flush();}else if(action==='report')go('report');else if(action==='documents')go('documents');else if(action==='sync-connect')connectDialog();else if(action==='sync-disconnect')disconnectCloud();else if(action==='sync-refresh')refreshCloud();else if(action==='sync-apply')reviewProposal(el.dataset.id,'applied');else if(action==='sync-dismiss')reviewProposal(el.dataset.id,'dismissed');else if(action==='preview'){preview=!preview;render();}else if(action==='format')formatText(el.dataset.format);else if(action==='outline'){const line=Number(el.dataset.line);preview=true;render();$('#heading-'+line)?.scrollIntoView({behavior:'smooth',block:'start'});}else if(action==='toggle-report')toggleReport(el.dataset.ref);else if(action==='archive')archive(el.dataset.ref);else if(action==='unlink'){const row=currentRecord();row.links=linksFor(row).filter(r=>r!==el.dataset.ref);changed();render();}else if(action==='task-done'){const task=state.tasks.find(t=>t.id===el.dataset.id);if(task){task.status='Готово';task.updatedAt=new Date().toISOString();changed();render();}}else if(action==='download-record')downloadRecord();else if(action==='download-report')downloadReport();
 });
-document.addEventListener('input',event=>{const el=event.target;if(el.id==='globalSearch'){globalSearch(el.value);return}if(el.dataset.filter){filter(el.dataset.filter,el.value);return}if(el.dataset.field&&el.tagName!=='SELECT'){updateField(el);return}if(el.dataset.crud&&el.tagName==='INPUT'){state.crud[el.dataset.crud]=el.value;changed();}});
+document.addEventListener('input',event=>{const el=event.target;if(el.id==='globalSearch'){searchLimit=30;globalSearch(el.value);return}if(el.dataset.filter){filter(el.dataset.filter,el.value);return}if(el.dataset.field&&el.tagName!=='SELECT'){updateField(el);return}if(el.dataset.crud&&el.tagName==='INPUT'){state.crud[el.dataset.crud]=el.value;changed();}});
 document.addEventListener('change',event=>{const el=event.target;if(el.dataset.filter){filter(el.dataset.filter,el.value);return}if(el.dataset.field&&el.tagName==='SELECT'){updateField(el);return}if(el.dataset.crud){state.crud[el.dataset.crud]=el.value;changed();return}if(el.id==='addLink'&&el.value){const row=currentRecord();row.links=[...new Set([...linksFor(row),el.value])];changed();render();}});
 function updateField(el){const row=currentRecord();if(!row)return;row[el.dataset.field]=el.dataset.lines!==undefined?el.value.split('\n').map(s=>s.trim()).filter(Boolean):el.value;row.updatedAt=new Date().toISOString();changed();if(el.dataset.field==='title'||el.dataset.field==='C')breadcrumbs();if(el.dataset.field==='body'&&$('#wordCount'))$('#wordCount').textContent=el.value.trim().split(/\s+/).filter(Boolean).length+' слов · Markdown';}
 $('#importFile').addEventListener('change',async event=>{
@@ -467,10 +565,10 @@ $('#importFile').addEventListener('change',async event=>{
 });
 window.addEventListener('hashchange',()=>{topMenu(false);
   if(previousHash)scrollPositions.set(previousHash,window.scrollY);
-  if(!history.state?.discoveryPage)history.replaceState({discoveryPage:true,discoveryDepth:(window.discoveryDepth||0)+1},'',location.href);
-  window.discoveryDepth=history.state?.discoveryDepth||0;previousHash=location.hash;preview=false;closeDialog();flush();render();if(route.kind==='sync'&&cloud)loadProposals();if(route.kind==='researchInterviews')ensureInterviewData();if(route.kind==='researchHub')ensureInterviewSummary();window.scrollTo(0,scrollPositions.get(location.hash)||0);
+  const restoring=!!history.state?.discoveryPage;if(!restoring)history.replaceState({discoveryPage:true,discoveryDepth:(window.discoveryDepth||0)+1},'',location.href);
+  window.discoveryDepth=history.state?.discoveryDepth||0;previousHash=location.hash;preview=false;closeDialog();flush();render();if(route.kind==='sync'&&cloud)loadProposals();if(route.kind==='researchInterviews')ensureInterviewData();if(route.kind==='researchHub')ensureInterviewSummary();window.scrollTo({top:restoring?(scrollPositions.get(location.hash)||0):0,behavior:'instant'});
 });
-window.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();searchDialog()}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();flush();toast('Сохраняем рабочее пространство')}});
+window.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&(event.code==='KeyK'||event.key.toLowerCase()==='k')){event.preventDefault();searchDialog()}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();flush();toast('Сохраняем рабочее пространство')}});
 window.addEventListener('beforeunload',event=>{if(dirty){backup();event.preventDefault();event.returnValue='';}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const box=$('#dialog').getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)closeDialog()}});

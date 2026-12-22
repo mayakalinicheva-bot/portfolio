@@ -2,9 +2,9 @@
    rows only. Type hierarchy, not tinted boxes, expresses status or category.
    Borders divide records; focus is an interaction cue, not decoration. Actual
    research categories keep their graph/flow encoding in both themes. */
-:root{color-scheme:light;--ui-canvas:#fff;--ui-surface:#f5f5f5;--ui-fg:#181818;--ui-muted:#575757;--ui-line:#dedede;--ui-active:#202020;--ui-on-active:#fff;--ui-focus:#0064be;--ui-feedback:#191919;--ui-shadow:rgb(0 0 0/.11);--ui-panel:rgb(255 255 255/.96);--ui-axis:#444;--ui-graph-edge:#858585;--ui-plate-a:#1d1d1d;--ui-plate-b:#d3d3d3;--ui-plate-c:#707070;--ui-plate-d:#f3f3f3;--ui-plate-e:#484848;--ui-plate-f:#aaa;--ui-light-ink:#fff;--ui-dark-ink:#141414;
+:root{color-scheme:light;--ui-canvas:#fff;--ui-surface:#f5f5f5;--ui-fg:#0a0a0a;--ui-muted:#505050;--ui-line:#dedede;--ui-active:#202020;--ui-on-active:#fff;--ui-focus:#0064be;--ui-feedback:#191919;--ui-shadow:rgb(0 0 0/.11);--ui-panel:rgb(255 255 255/.96);--ui-axis:#353535;--ui-graph-edge:#858585;--ui-plate-a:#1d1d1d;--ui-plate-b:#d3d3d3;--ui-plate-c:#707070;--ui-plate-d:#f3f3f3;--ui-plate-e:#484848;--ui-plate-f:#aaa;--ui-light-ink:#fff;--ui-dark-ink:#141414;
  --ed-paper:var(--ui-canvas);--ed-soft:var(--ui-surface);--ed-ink:var(--ui-fg);--ed-muted:var(--ui-muted);--ed-line:var(--ui-line);--ed-link:var(--ui-fg);--ink:var(--ui-fg);--mute:var(--ui-muted);--muted:var(--ui-muted);--line:var(--ui-line);--canvas:var(--ui-canvas);--surface:var(--ui-surface);--soft:var(--ui-surface);--blue:var(--ui-fg);--p-paper:var(--ui-surface);--p-black:var(--ui-fg);--p-blue:var(--ui-fg);--p-blue-fill:var(--ui-active);--p-global:0px;--p-local:58px}
-:root[data-theme=dark]{color-scheme:dark;--ui-canvas:#131313;--ui-surface:#202020;--ui-fg:#f3f3f3;--ui-muted:#b8b8b8;--ui-line:#404040;--ui-active:#f1f1f1;--ui-on-active:#121212;--ui-focus:#82baff;--ui-feedback:#eee;--ui-shadow:rgb(0 0 0/.35);--ui-panel:rgb(19 19 19/.96);--ui-axis:#dedede;--ui-graph-edge:#969696;--ui-plate-a:#ececec;--ui-plate-b:#444;--ui-plate-c:#969696;--ui-plate-d:#292929;--ui-plate-e:#c2c2c2;--ui-plate-f:#626262;--ui-light-ink:#111;--ui-dark-ink:#fff}
+:root[data-theme=dark]{color-scheme:dark;--ui-canvas:#101010;--ui-surface:#202020;--ui-fg:#fff;--ui-muted:#bdbdbd;--ui-line:#404040;--ui-active:#f1f1f1;--ui-on-active:#121212;--ui-focus:#82baff;--ui-feedback:#eee;--ui-shadow:rgb(0 0 0/.35);--ui-panel:rgb(16 16 16/.96);--ui-axis:#ededed;--ui-graph-edge:#969696;--ui-plate-a:#ececec;--ui-plate-b:#444;--ui-plate-c:#969696;--ui-plate-d:#292929;--ui-plate-e:#c2c2c2;--ui-plate-f:#626262;--ui-light-ink:#111;--ui-dark-ink:#fff}
 html,body,.shell,main.content,.content:has(>.welcome),.page-footer{color:var(--ui-fg);background:var(--ui-canvas)}
 a{color:inherit}button,input,textarea,select{color:var(--ui-fg)}input::placeholder,textarea::placeholder{color:var(--ui-muted);opacity:1}
 :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
@@ -121,3 +121,18 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
  .topbar-right .button.primary{min-width:30px}
 }
 @media(max-width:375px){.eyebrow+h1{font-size:clamp(27px,8.7vw,32px);line-height:1.04}.content>.heading h1,.hg-heading h1,.qa-page>.heading h1{overflow-wrap:anywhere}}
+
+/* Brand = interactive intent, not a research conclusion or content category.
+   Body text and type indexes stay neutral. A thin folio marks only the
+   selected wheel plate. Do not assign these variables to data-series. */
+:root{--ui-brand:#0066cc;--ui-brand-hover:#0058b0;--ui-on-brand:#fff;--ui-focus:var(--ui-brand)}
+:root[data-theme=dark]{--ui-brand:#2997ff;--ui-brand-hover:#62b3ff;--ui-on-brand:#111;--ui-focus:var(--ui-brand)}
+.button.primary,.topbar .button.primary,.welcome .button.primary{color:var(--ui-on-brand);background:var(--ui-brand);border-color:var(--ui-brand)}
+.button.primary:hover,.topbar .button.primary:hover,.welcome .button.primary:hover{color:var(--ui-on-brand);background:var(--ui-brand-hover);border-color:var(--ui-brand-hover)}
+.topbar .top-shortcuts .nav-link:is([aria-current=page],[aria-expanded=true]),.topbar #navigation .nav-link[aria-current=page],.section-menu-toggle[aria-expanded=true],.topbar .fly-grid .nav-link:is(:hover,:focus-visible){color:var(--ui-brand)}
+.content .text-link,.content .document-reader a,.content .related-link:hover,.content .row-id,.hg-detail .hg-detach,.hg-detail .hg-entity-link,.hg-detail .hg-card-scroll a,.report-nav .back,.figure .up,.report-nav .report-languages a[aria-current=true]{color:var(--ui-brand)}
+.content .text-link:hover,.content .document-reader a:hover,.report-nav .back:hover,.hg-detail .hg-card-scroll a:hover{color:var(--ui-brand-hover);text-decoration:underline;text-underline-offset:3px}
+.wheel-plate.is-current:after{content:"";position:absolute;inset:auto 0 0;height:max(2px,calc(var(--plate-w)*.018));background:var(--ui-brand)}
+.wheel-current .wheel-index,.wheel-current>svg,.wheel-play:not(:disabled):hover,.actions button[aria-pressed=true]{color:var(--ui-brand)}
+#searchResults .search-result[aria-selected=true]{outline:1px solid var(--ui-brand);outline-offset:-1px;box-shadow:inset 3px 0 var(--ui-brand)}
+#searchResults .search-result[aria-selected=true] strong{color:var(--ui-brand)}

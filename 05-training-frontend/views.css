@@ -1,0 +1,105 @@
+/* Navigation, content and nested workspaces use the same two grid edges. */
+:root{--content-measure:min(var(--p-page),calc(100% - 2 * var(--ed-pad)));--ui-overlay:rgb(0 0 0 / .15)}
+:root[data-theme=dark]{--ui-overlay:rgb(0 0 0 / .38)}
+html{scroll-padding-top:calc(var(--p-local) + 14px)}
+.section-flyout[hidden],.nav-veil[hidden],#compactSections{display:none!important}
+.topbar[data-open]{background:var(--ui-canvas)}
+.section-flyout,.top-menu{position:absolute;inset:calc(100% - 1px) 0 auto;z-index:3;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - var(--p-local));background:var(--ui-canvas);border:0;border-bottom:1px solid var(--ui-line);box-shadow:none;padding:0}
+.fly-grid{width:var(--content-measure);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,70px);padding:clamp(28px,3.8vw,60px) 0 clamp(36px,4.2vw,70px);align-items:start}
+.fly-grid>*{min-width:0}
+.fly-primary small,.fly-grid h2{display:block;color:var(--ui-muted);font:400 13px/1.35 var(--ed-face);letter-spacing:.015em;margin:0 0 13px}
+.fly-primary>a{display:inline;font:500 clamp(25px,2.4vw,36px)/1.12 var(--ed-face);text-decoration:none;letter-spacing:-.03em}
+.fly-primary>a>span{font-size:.64em;vertical-align:top}
+.fly-list{display:grid;gap:4px}.fly-list.is-long{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.fly-grid .nav-link{padding:0;border:0;color:var(--ui-fg);background:none;box-shadow:none;border-radius:0;text-decoration:none}
+.fly-grid .fly-list a{display:block;font:500 15px/1.4 var(--ed-face);padding:5px 0;overflow-wrap:anywhere;letter-spacing:-.01em}
+.fly-grid a:hover,.fly-grid a:focus-visible,.top-shortcuts a[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
+.nav-veil{position:fixed;inset:var(--p-local) 0 0;z-index:-1;background:var(--ui-overlay);border:0;border-radius:0;padding:0;cursor:default;backdrop-filter:blur(3px);width:100%;height:calc(100dvh - var(--p-local))}
+.top-menu{padding:22px max(var(--ed-pad),calc((100vw - var(--p-page))/2)) 24px}
+@media(any-hover:hover) and (prefers-reduced-motion:no-preference){.section-flyout:not([hidden]),.top-menu:not([hidden]){animation:nav-panel-in .2s ease-out both}.section-flyout:not([hidden]) .fly-grid>*{animation:nav-links-in .24s ease-out both}.fly-grid>:nth-child(2){animation-delay:24ms!important}.fly-grid>:nth-child(3){animation-delay:45ms!important}.nav-veil:not([hidden]){animation:nav-panel-in .2s ease-out both}}
+@keyframes nav-panel-in{from{opacity:0}to{opacity:1}}@keyframes nav-links-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media(max-width:800px){#compactSections{display:block!important;border-top:1px solid var(--ui-line);padding-top:10px;margin-top:18px}#compactSections>details>summary{cursor:pointer;font:500 15px/1.4 var(--ed-face);padding:10px 0}#compactSections .fly-grid{display:block;width:100%;padding:0 0 16px 14px}#compactSections .fly-primary{display:none}#compactSections .fly-grid h2{margin:10px 0 2px}#compactSections .fly-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}#compactSections .fly-list a{font-size:14px}.top-menu{padding-bottom:25px}.nav-veil{backdrop-filter:none}}
+/* The orbital plates and its two words share the catalog's actual content box.
+   The horizon is identical in RU/EN and in the two colour schemes. */
+.section-wheel{width:var(--content-measure);max-width:var(--p-page);margin-inline:auto}
+.section-wheel .orbit-type{font:400 var(--orbit-word)/1 var(--ed-face);letter-spacing:-.047em}
+.section-wheel .orbit-type span:first-child{display:block;left:var(--orbit-the)}
+.section-wheel .orbit-type span:last-child{left:var(--orbit-discovery)}
+.wheel-console{max-width:100%}
+.document-card .document-info,.entity-card .document-info{min-width:0}
+.content .document-info :is(h3,p){height:auto;max-height:none;min-height:0;overflow:visible;display:block;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset;text-overflow:clip}
+.document-info p{max-width:64ch}.content .document-info{align-items:start}
+.document-info .card-meta{overflow-wrap:anywhere}
+.content :is(.chips,.toolbar,.document-reader>[id],.qa-pattern,.qa-section,.interview-block){scroll-margin-top:calc(var(--p-local) + 18px)}
+.section-flyout .fly-grid a:focus-visible,#compactSections a:focus-visible{outline-offset:1px}
+/* Data-only colours: 5 states plus the shared ring. Brightness changes with
+   the canvas. Node id, the text key and selection never rely on colour alone. */
+:root{--data-focus:#2058cd;--data-supported:#00764e;--data-partial:#efbd18;--data-risk:#c82943;--data-open:#626970;--data-shared:#7444bc;--data-node-ink:#fff;--data-gold-ink:#151515;--ui-graph-edge:#777d83}
+:root[data-theme=dark]{--data-focus:#5999ff;--data-supported:#24d197;--data-partial:#ffcc38;--data-risk:#ff6274;--data-open:#89919c;--data-shared:#ae88ff;--data-node-ink:#111;--data-gold-ink:#151515;--ui-graph-edge:#8a919b}
+.hg-workspace{border-radius:0;border:0;border-block:1px solid var(--ui-line)}
+.hg-workspace .hg-canvas{border-radius:0}
+.hg-workspace .hg-node-id,.hg-workspace .hg-node-label{font-family:var(--ed-face);letter-spacing:0}
+.hg-node .hg-node-id{font-weight:600}.hg-node.hg-shared .hg-shared-ring{stroke-width:2.7}
+.hg-edge:not(.hg-active){opacity:.7}.hg-node.hg-dim{opacity:.42}
+.hg-workspace .hg-legend,.hg-detail .hg-card{border:1px solid var(--ui-line);background:var(--ui-canvas);color:var(--ui-fg);border-radius:3px;box-shadow:none}
+.hg-workspace .hg-legend{left:10px;top:10px;padding:12px;scrollbar-width:thin}
+.hg-legend summary,.hg-sheet>summary{list-style:none}
+.hg-legend summary::-webkit-details-marker,.hg-sheet>summary::-webkit-details-marker{display:none}
+.hg-legend summary,.hg-sheet>summary{display:flex;align-items:baseline;gap:8px;cursor:pointer}
+.hg-legend summary:after,.hg-sheet>summary:after{content:"+";font:400 17px/1 var(--ed-face);color:var(--ui-muted);margin-left:auto}
+.hg-legend details[open]>summary:after,.hg-sheet[open]>summary:after{content:"−"}
+.hg-legend>details>summary{font:500 15px/1.35 var(--ed-face);letter-spacing:-.02em}
+.hg-legend-body>details>summary,.hg-legend-row strong{font:500 13px/1.35 var(--ed-face)}
+.hg-legend-row span,.hg-legend-row small,.hg-legend-body p{font:400 12px/1.45 var(--ed-face)}
+.hg-legend-row small,.hg-legend-body p{color:var(--ui-muted)}
+.hg-legend-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px;padding:14px 0;border-bottom:1px solid var(--ui-line)}
+.hg-legend-index span{display:flex;align-items:center;gap:6px;min-width:0;font:400 12px/1.3 var(--ed-face)}
+.hg-legend-index .hg-dot{flex:none;width:9px;height:9px;border-radius:100%;margin:0}.hg-legend-index .hg-dot.shared{background:transparent;box-shadow:inset 0 0 0 2px var(--data-shared)}
+.hg-workspace .hg-tools{gap:0;right:10px;bottom:10px;border:1px solid var(--ui-line);background:var(--ui-canvas)}
+.hg-workspace .hg-tools button{border:0;border-radius:0;background:transparent;height:34px;width:34px}.hg-workspace .hg-tools button+button{border-inline-start:1px solid var(--ui-line)}
+.hg-workspace .hg-tools button:hover{background:var(--ui-surface)}
+.hg-detail .hg-card{box-shadow:0 10px 32px rgb(0 0 0 / .1);text-align:left}
+.hg-detail .hg-card>header{font:500 12px/1.4 var(--ed-face);letter-spacing:.025em;min-height:44px;background:var(--ui-canvas);border:0;border-bottom:1px solid var(--ui-line);padding:5px 9px 5px 20px}
+.hg-detail .hg-card-scroll{padding:18px 20px 24px;scrollbar-width:thin;overscroll-behavior:contain}
+.hg-detail .hg-card-scroll h2{font:400 clamp(23px,2.1vw,30px)/1.14 var(--ed-face);letter-spacing:-.027em;margin:8px 0 16px}
+.hg-detail .hg-detail-kicker,.hg-sheet>summary small{font:500 12px/1.4 var(--ed-face);letter-spacing:.015em;font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+.hg-detail .hg-meta{display:grid;gap:3px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--ui-line)}
+.hg-detail .hg-meta span{font:400 13px/1.45 var(--ed-face);color:var(--ui-muted)}
+.hg-detail .hg-card-scroll p,.hg-detail .hg-card-scroll li,.hg-detail .hg-card-scroll figcaption{font:400 15px/1.55 var(--ed-face);color:var(--ui-fg);overflow-wrap:anywhere;white-space:pre-line}
+.hg-detail .hg-card-scroll .hg-key-text{font-weight:400!important}
+.hg-sheet{border-top:1px solid var(--ui-line);margin:0}.hg-sheet:first-of-type{margin-top:22px}
+.hg-sheet>summary{font:500 16px/1.35 var(--ed-face);padding:12px 0;letter-spacing:-.01em}.hg-sheet>summary small{min-width:2ch}
+.hg-sheet-body{padding:4px 0 18px}.hg-sheet-body figure{margin-inline:0}.hg-sheet-body figcaption{color:var(--ui-muted)}
+.hg-detach{border:0;background:transparent;color:var(--ui-fg);font:500 13px/1.5 var(--ed-face);padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.hg-detail .hg-relation{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}.hg-detail .hg-relation span{font:500 11px/1.4 var(--ed-face);color:var(--ui-muted);letter-spacing:.01em}
+.hg-detail .hg-card-scroll a{color:var(--ui-fg);text-decoration:underline;text-underline-offset:3px}
+.hg-detail .hg-close{border:0;background:transparent}.hg-detail .hg-close:hover,.hg-card-top:hover{background:var(--ui-surface)}
+/* Reader, record sheet and analysis split share the page's font measure.
+   Editing controls remain distinct from authored text and index navigation. */
+.content .detail-layout{align-items:start;gap:clamp(24px,4vw,70px)}
+.content .editor-paper,.content .research-plan-paper,.content .detail-aside .aside-section{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.content .detail-aside .aside-section{border-top:1px solid var(--ui-line);padding:16px 0 8px}
+.detail-aside .related-link,.detail-aside .outline-link{font:400 14px/1.5 var(--ed-face);color:var(--ui-fg);overflow-wrap:anywhere;white-space:normal}
+.detail-aside .aside-section p,.content .source-info,.source-edition span,.word-count{font:400 13px/1.5 var(--ed-face);color:var(--ui-muted)}
+.content .document-title{width:100%;height:auto;min-height:1.15em;field-sizing:content;max-height:none;resize:vertical;overflow-wrap:anywhere;font:400 clamp(26px,3.3vw,46px)/1.13 var(--ed-face);letter-spacing:-.027em}
+.content .form-grid{gap:22px 28px}.form-grid .field label,.field>span,.editor-meta label,.interview-block-kicker{font:500 13px/1.4 var(--ed-face);letter-spacing:.012em;color:var(--ui-muted)}
+.content .form-grid :is(input,textarea),.content .markdown-editor{font:400 16px/1.65 var(--ed-face);color:var(--ui-fg);border-radius:3px}
+.document-reader h2,.document-reader h3{scroll-margin-block-start:calc(var(--p-local) + 22px)}
+.content :is(.qa-split-pane,.qa-pattern-panel,.qa-section,.form-grid,.research-intro,.interview-state,.detail-layout)>*{min-width:0}
+.content .qa-pattern-panel,.content .qa-page .qa-pattern-panel{background:var(--ui-canvas);border:0;border-top:1px solid var(--ui-line);border-radius:0;box-shadow:none}
+.qa-page .qa-pattern-panel .qa-folder-meta,.qa-page .qa-evidence-meta,.qa-page .qa-pattern summary .qa-pattern-id{font:500 12px/1.4 var(--ed-face);color:var(--ui-muted);letter-spacing:.012em}
+.qa-page .qa-pattern-panel h3,.content .interview-state h2,.interview-block h2,.sync-panel h2{font:400 var(--ed-h2)/1.2 var(--ed-face);letter-spacing:-.02em}
+.content .interview-questions,.content .interview-answer,.content .interview-block{background:var(--ui-canvas);border-color:var(--ui-line);box-shadow:none}
+@media(max-width:640px){.hg-workspace .hg-legend{left:6px;top:6px;width:clamp(140px,55%,210px);padding:9px 12px}.hg-legend[open],.hg-legend:has(>details[open]){max-height:62%}.hg-detail .hg-card-scroll{padding:16px}.hg-detail .hg-card>header{padding-left:16px}.hg-workspace .hg-tools{right:6px;bottom:6px}}
+
+/* The longest live index contains dozens of model blocks: keep the header
+   and the outside-dismiss area visible, scroll the sheet itself when needed. */
+.section-flyout{max-height:min(66dvh,610px);scrollbar-width:thin}
+
+.section-wheel .wheel-stage{overflow:visible}
+.section-wheel .wheel-belt{overflow:hidden}
+.section-wheel[data-compact=true] .orbit-type{inset:50% auto auto var(--orbit-title-x);transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.22em;white-space:nowrap}
+.section-wheel[data-compact=true] .orbit-type span{display:inline;position:static;transform:none}
+
+/* Long document names remain readable in compact home lists, including on narrow screens. */
+.home-grid .resource-text strong{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;-webkit-line-clamp:unset}

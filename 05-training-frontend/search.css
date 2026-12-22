@@ -1,0 +1,8 @@
+/* One surface, typographic ranks; use the same semantic tokens in both themes. */
+.discovery-search-status{font:inherit;font-size:.81rem;line-height:1.45;margin:1.05rem 0 .45rem;color:var(--ui-muted)}
+#searchResults{max-height:min(53vh,29rem);overflow:auto;overscroll-behavior:contain}
+#searchResults .search-result{min-width:0;align-items:flex-start}
+#searchResults .search-result>span{display:grid;min-width:0;gap:.22rem}
+#searchResults .search-result strong,#searchResults .search-result small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#searchResults .search-result[aria-selected="true"],#searchResults .search-result:hover{background:var(--ui-surface);outline:1px solid var(--ui-line);outline-offset:-1px}
+#searchMore:not(:empty){padding-top:.6rem}
