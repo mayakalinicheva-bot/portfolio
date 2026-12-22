@@ -116,7 +116,6 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 @media(max-width:375px){
  .topbar{gap:7px}.topbar .wordmark{font-size:17px}
  .section-menu-toggle{width:32px;min-width:32px;justify-content:center;flex:0 0 32px}.section-menu-toggle>span,.section-menu-toggle>svg{display:none}
- .section-menu-toggle:before{content:"";width:16px;height:7px;border-block:1.5px solid currentColor}
  .topbar-right .search-launch,.topbar-right .theme-toggle{min-width:28px;max-width:28px;width:28px;flex:0 0 28px}
  .topbar-right .button.primary{min-width:30px}
 }
@@ -136,3 +135,31 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 .wheel-current .wheel-index,.wheel-current>svg,.wheel-play:not(:disabled):hover,.actions button[aria-pressed=true]{color:var(--ui-brand)}
 #searchResults .search-result[aria-selected=true]{outline:1px solid var(--ui-brand);outline-offset:-1px;box-shadow:inset 3px 0 var(--ui-brand)}
 #searchResults .search-result[aria-selected=true] strong{color:var(--ui-brand)}
+
+/* One neutral outline system. Optical sizes do not change a control's hit box. */
+svg.ds-icon{display:inline-block;vertical-align:-.15em;flex:none;pointer-events:none;overflow:visible}
+svg.ds-icon[data-size="16"]{width:16px!important;height:16px!important}
+svg.ds-icon[data-size="20"]{width:20px!important;height:20px!important}
+svg.ds-icon[data-size="24"]{width:24px!important;height:24px!important}
+.ds-icon *{stroke:currentColor;fill:none}
+.section-menu-toggle>.ds-icon{transform:rotate(90deg)}
+.section-menu-toggle[aria-expanded="true"]>.ds-icon{transform:rotate(-90deg)}
+.search-launch #searchIcon,.topbar [data-action=create]>span[aria-hidden],.card-add>span:first-child,.ds-icon-holder{display:inline-grid;place-items:center}
+.section-wheel .wheel-play::before{display:none!important;content:none!important}
+.section-wheel .wheel-play,.hg-workspace .hg-tools button,.hg-detail .hg-card-top,.hg-detail .hg-close{display:inline-grid;place-items:center}
+.hg-detail .hg-card-top[hidden]{display:none}
+.hg-tools button:is(:hover,:focus-visible),.hg-detach:is(:hover,:focus-visible),.hg-close:is(:hover,:focus-visible),.topbar .theme-toggle[aria-pressed=true]{color:var(--ui-brand)}
+.ds-disclosure{margin-inline-start:auto;display:inline-flex;align-self:center;align-items:center;color:var(--ui-muted);transition:transform .16s ease,color .16s ease}
+summary:has(>.ds-disclosure){list-style:none}summary:has(>.ds-disclosure)::-webkit-details-marker{display:none}
+summary:has(>.ds-disclosure)::after{display:none!important;content:none!important}
+details[open]>summary>.ds-disclosure{transform:rotate(90deg);color:var(--ui-brand)}
+.hg-detach>.ds-icon,.fly-primary>a>.ds-icon{margin-inline-start:.35em}
+@media (prefers-reduced-motion:reduce){.ds-disclosure{transition:none}}
+#compactSections summary:has(>.ds-disclosure){display:flex;align-items:center;gap:12px}
+#searchResults .search-result[aria-selected="true"]>.ds-icon{color:var(--ui-brand)}
+.section-menu-toggle>.ds-icon[data-icon=menu]{display:none;transform:none}
+@media(max-width:375px){.section-menu-toggle>.ds-icon[data-icon=chevron]{display:none}.section-menu-toggle>.ds-icon[data-icon=menu]{display:inline-block}}
+
+.wheel-current>svg.ds-icon{transform:none}
+
+@media (min-width:376px) and (max-width:395px){.topbar{gap:7px}.topbar-right{gap:3px!important}.section-menu-toggle{gap:2px}}

@@ -140,3 +140,14 @@ main#top{width:100%;margin-inline:auto;padding-inline:var(--ed-pad);padding-bloc
    Keep the drawing at reading scale: only this named pan region scrolls. */
 @media screen{#top .figure .wrap svg.chart{inline-size:100%;width:100%;min-inline-size:900px!important;min-width:900px!important;height:auto}#top .figure .wrap{overflow-x:auto;max-inline-size:100%}}
 #top .figure .wrap:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
+/* The shared icon set is decoration, never a substitute for an accessible label. */
+#top .report-nav .back,#top a.up,#top .figure .actions button {display:inline-flex;align-items:center;gap:.45rem}
+#top .chart-head .mobile-scroll>.ds-icon{flex:none}
+#top .report-disclosure-label{display:flex;align-items:center;gap:.5rem;list-style:none}
+#top .report-disclosure-label::-webkit-details-marker{display:none}
+#top .report-disclosure-label::marker{content:''}
+#top .report-disclosure-label>span{min-width:0}
+#top .report-disclosure-label>.ds-icon:last-child{margin-inline-start:auto;flex:none;transition:transform 140ms ease}
+#top details[open]>.report-disclosure-label>.ds-icon:last-child{transform:rotate(90deg);color:var(--ui-brand)}
+#top .figure .actions .units[aria-pressed=true]>.ds-icon{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){#top .report-disclosure-label>.ds-icon:last-child{transition:none}}

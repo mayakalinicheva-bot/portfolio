@@ -14,6 +14,18 @@ const copy = english ? {
   input: 'Вход: ', output: 'Выход: ', related: '; подсвечены только связанные ленты.'
 };
 const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)],pct=(a,b)=>b?new Intl.NumberFormat(english ? 'en-US' : 'ru-RU',{maximumFractionDigits:1}).format(100*a/b)+'%':'—',sum=a=>a.reduce((x,y)=>x+y,0);
+// Shared, decorative SVGs; labels, native targets and keyboard semantics stay intact.
+function addReportIcon(el,name,size=16,end=false){
+ if(!el||!window.DiscoveryIcons?.svg)return false;
+ el.insertAdjacentHTML(end?'beforeend':'afterbegin',window.DiscoveryIcons.svg(name,size));
+ return true;
+}
+if(window.DiscoveryIcons?.svg){
+ for(const a of qa('.report-nav .back, a.up')){
+   a.textContent=a.textContent.replace(/^[←↑]\s*/,'');
+   addReportIcon(a,a.classList.contains('back')?'back':'up',16);
+ }
+}
 function activate(fig){
  const d=JSON.parse(q('script[type="application/json"]',fig).textContent),svg=q('svg',fig),info=q('[role=status]',fig),reset=q('.reset',fig),units=q('.units',fig),ns='http://www.w3.org/2000/svg', rows=d.m.map(sum),cols=d.lb.map((_,j)=>sum(d.m.map(a=>a[j]))),paths=qa('path.band',svg),nodes=qa('g.node',svg), pool=q('g.fibres',svg);
  let active=null,split=false;
@@ -22,6 +34,8 @@ function activate(fig){
  const html=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const wrap=svg.parentElement,header=html('div','chart-head'),title=html('b','chart-count','N = '+d.n);
  header.append(title,html('span','src',word('Цвет: вход','Colour: input')),html('span','dst',word('Нейтральный: выход','Neutral: output')),html('span','weight',word('Толщина: число ответов','Width: responses')),html('span','mobile-scroll',word('Прокрутите вправо →','Scroll right →')));
+ const scrollHint=q('.mobile-scroll',header);
+ if(window.DiscoveryIcons?.svg){scrollHint.textContent=scrollHint.textContent.replace(/\s*→$/,'');addReportIcon(scrollHint,'arrow',16,true);}
  wrap.before(header);
  // Text metrics differ between Cyrillic and Latin webfonts. Only fit labels
  // that cross the available edge; no ribbon, node, count or viewBox is resized.
@@ -36,6 +50,8 @@ function activate(fig){
 
  const categories=html('details','chart-categories'),choices=html('div','chart-choices'),summary=html('summary',null,word('Категории и численность','Categories and counts'));
  categories.append(summary,choices);info.after(categories);
+ const unitsLabel=html('span',null,copy.split);units.replaceChildren(unitsLabel);
+ addReportIcon(units,'split');addReportIcon(reset,'reset');
  const alternatives=[];
  for(const [axis,labels,counts] of [['l',d.la,rows],['r',d.lb,cols]]){
    const column=html('div'),heading=html('h4',null,axis==='l'?word('Вход','Input'):word('Выход','Output'));column.append(heading);choices.append(column);
@@ -61,7 +77,7 @@ const make=(tag,attrs,text)=>{let e=document.createElementNS(ns,tag);for(const [
   pool.replaceChildren();let msg=copy.select;let match=(p)=>!sel||((sel.i==null||+p.dataset.i===sel.i)&&(sel.j==null||+p.dataset.j===sel.j));
   paths.forEach(p=>{p.classList.toggle('dim',!match(p));p.classList.toggle('on',!!sel&&match(p));p.setAttribute('aria-pressed',sel?.i===+p.dataset.i&&sel?.j===+p.dataset.j?'true':'false')});
   nodes.forEach(p=>{const left=p.dataset.axis==='l',j=+p.dataset.k,has=!sel||(left?(sel.i!=null?sel.i===j:d.m[j][sel.j]>0):(sel.j!=null?sel.j===j:d.m[sel.i][j]>0));p.classList.toggle('dim',!has);p.setAttribute('aria-pressed',sel&&(left?sel.j==null&&sel.i===j:sel.i==null&&sel.j===j)?'true':'false')});
-  reset.disabled=!sel;const pair=sel&&sel.i!=null&&sel.j!=null;units.disabled=!pair;units.textContent=split?copy.merge:copy.split;units.setAttribute('aria-pressed',String(!!(split&&pair)));
+  reset.disabled=!sel;const pair=sel&&sel.i!=null&&sel.j!=null;units.disabled=!pair;unitsLabel.textContent=split?copy.merge:copy.split;units.setAttribute('aria-pressed',String(!!(split&&pair)));
   if(pair){let {i,j}=sel,n=d.m[i][j];msg=d.la[i]+' → '+d.lb[j]+': '+n + copy.of + d.n+' ('+pct(n,d.n)+').'+copy.shareIn+n+'/'+rows[i]+' ('+pct(n,rows[i])+'); '+copy.shareOut+n+'/'+cols[j]+' ('+pct(n,cols[j])+').';if(split){const p=paths.find(v=>+v.dataset.i===i&&+v.dataset.j===j);const a=Number(p.dataset.y1),b=Number(p.dataset.y2),h=Number(p.dataset.h);for(let z=0;z<n;z++){const off=h*(z+.5)/n;pool.append(make('path',{d:'M272 '+(a+off)+' C410 '+(a+off)+' 490 '+(b+off)+' 628 '+(b+off),fill:'none',stroke:'var(--flow-fibre)','stroke-width':Math.min(1.7,h/n*.48)}))}msg+=copy.units}}
   else if(sel){let l=sel.i!=null,k=l?sel.i:sel.j,n=(l?rows:cols)[k];msg=(l?copy.input:copy.output)+(l?d.la:d.lb)[k]+'. '+n + copy.of + d.n+' ('+pct(n,d.n)+')'+copy.related}
   info.textContent=msg;
@@ -76,3 +92,12 @@ const make=(tag,attrs,text)=>{let e=document.createElementNS(ns,tag);for(const [
  reset.addEventListener('click',()=>{split=false;show(null)});units.addEventListener('click',()=>{split=!split;show(active)});show(null);
 }
 qa('figure.figure').forEach(activate);
+
+if(window.DiscoveryIcons?.svg){
+ for(const sum of qa('#top details > summary')){
+   const label=document.createElement('span');label.textContent=sum.textContent;sum.replaceChildren(label);
+   sum.classList.add('report-disclosure-label');
+   if(sum.parentElement.querySelector('table.matrix'))addReportIcon(sum,'table',16);
+   addReportIcon(sum,'chevron',16,true);
+ }
+}
