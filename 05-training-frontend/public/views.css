@@ -34,7 +34,7 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 #hypothesesGraph{--ui-graph-edge:#777d83}
 :root[data-theme=dark] #hypothesesGraph{--ui-graph-edge:#8a919b}
 /* Let the character shapes stand on their own, also over crossing edges. */
-#hypothesesGraph .hg-node-id{fill:var(--palette-white);text-rendering:geometricPrecision}
+#hypothesesGraph .hg-node-id{fill:var(--ui-on-brand);text-rendering:geometricPrecision}
 #hypothesesGraph :is(.hg-node-id,.hg-node-label){stroke:none;stroke-width:0;paint-order:normal;text-shadow:none}
 .hg-workspace{border-radius:0;border:0;border-block:1px solid var(--ui-line)}
 .hg-workspace .hg-canvas{border-radius:0}
@@ -229,12 +229,12 @@ html{scroll-padding-top:calc(var(--p-local) + 14px)}
 
 /* The brand has its own editorial line: free spatial motion never erases or clips it. */
 .section-wheel .wheel-brand{margin:0 auto clamp(6px,1.2vw,16px);font:400 clamp(22px,3.8vw,50px)/1.08 var(--ed-face);letter-spacing:-.047em;text-align:center;color:var(--ui-fg);text-wrap:balance}
-.section-wheel .wheel-plate[data-family]:is(:link,:visited,:hover){background:var(--plate-family,var(--palette-slate));color:var(--palette-white);box-shadow:none}
+.section-wheel .wheel-plate[data-family]:is(:link,:visited,:hover){background:var(--plate-family,var(--palette-slate));color:var(--ui-on-brand);box-shadow:none}
 .section-wheel .wheel-plate[data-family=primary]{--plate-family:var(--palette-blue)}
 .section-wheel .wheel-plate[data-family=research]{--plate-family:var(--palette-violet)}
 .section-wheel .wheel-plate[data-family=model]{--plate-family:var(--palette-green)}
 .section-wheel .wheel-plate[data-family=neutral]{--plate-family:var(--palette-slate)}
-.section-wheel .wheel-plate :is(.plate-no,.plate-title){color:var(--palette-white);opacity:1}
+.section-wheel .wheel-plate :is(.plate-no,.plate-title){color:var(--ui-on-brand);opacity:1}
 
 /* The five section panels and the full directory use the same inset and
    typographic rows. The matrix is a real index, rather than a 48-item column. */

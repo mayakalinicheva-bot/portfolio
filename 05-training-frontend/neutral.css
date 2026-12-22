@@ -79,7 +79,7 @@ textarea.document-title,textarea.markdown-editor{background:transparent;color:va
 dialog,.dialog-body,.dialog-head,.search-result,.create-option,.hg-legend,.hg-detail .hg-card{background:var(--ui-canvas);border-color:var(--ui-line);color:var(--ui-fg)}
 .hg-workspace,.hg-canvas{background:var(--ui-canvas);border-color:var(--ui-line)}.hg-tools button,.hg-close,.hg-card-handle{background:var(--ui-surface);color:var(--ui-fg)}
 .hg-card-scroll p,.hg-card-scroll h2,.hg-legend summary,.hg-legend strong,.hg-legend-row span,.hg-legend-row small,.hg-entity-link,.hg-key-text,.hg-card-scroll :is(details,summary){color:var(--ui-fg)}
-.hg-edge:not(.hg-active){stroke:var(--ui-graph-edge)}.hg-key-text,.hg-card-scroll blockquote{background:transparent}.hg-node .hg-node-id{fill:var(--palette-white)}.hg-node .hg-node-label{fill:var(--ui-fg)}
+.hg-edge:not(.hg-active){stroke:var(--ui-graph-edge)}.hg-key-text,.hg-card-scroll blockquote{background:transparent}.hg-node .hg-node-id{fill:#101010}.hg-node .hg-node-label{fill:var(--ui-fg)}
 .report-nav{background:var(--ui-canvas);border-color:var(--ui-line)}.report-nav .theme-toggle{margin-left:auto}.report-nav .report-languages{background:transparent}
 .summarydata div,.method,.figure,.verdict,nav.toc a{box-shadow:none;background:transparent;border-radius:0;border:0;border-top:1px solid var(--ui-line)}.method,.figure,.verdict{padding-inline:0}
 nav.toc a,nav.toc a small,summary,.panel>.tag,.figure figcaption p,.report-nav .back{color:var(--ui-fg)}
@@ -98,10 +98,9 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 /* Discovery color primitives: one source for workspace chrome, the section
    wheel, hypothesis evidence and the standalone charts. Name by hue here;
    graph evidence and ordinal survey series have independent semantic roles. */
-:root{--palette-blue:#1764c0;--palette-green:#18794e;--palette-amber:#a35f00;--palette-red:#c23940;--palette-slate:#5f6368;--palette-violet:#7447bf;--palette-white:#fff;
+:root{--palette-blue:#0088FF;--palette-green:#34C759;--palette-amber:#FF8D28;--palette-red:#FF383C;--palette-slate:#8E8E93;--palette-violet:#CB30E0;--palette-white:#fff;
  --data-focus:var(--palette-blue);--data-supported:var(--palette-green);--data-partial:var(--palette-amber);--data-risk:var(--palette-red);--data-open:var(--palette-slate);--data-shared:var(--palette-violet);
  --flow-a:var(--palette-blue);--flow-b:var(--palette-violet);--flow-c:var(--palette-green);--flow-d:var(--palette-amber);--flow-e:var(--palette-red);--flow-f:var(--palette-slate);--flow-fibre:var(--ui-canvas)}
-:root[data-theme=dark]{--palette-blue:#176bce;--palette-green:#1c7d54;--palette-amber:#9e6400;--palette-red:#bd414b;--palette-slate:#666972;--palette-violet:#835dbb}
 #saveStatus,#saveError,#storageDescription{color:var(--ui-feedback)}#saveError:not([hidden]){background:var(--ui-surface);border:0;border-left:2px solid var(--ui-feedback);border-radius:0}#toast{background:var(--ui-feedback);color:var(--ui-on-active)}
 .hg-node.hg-blue .hg-node-fill,.hg-dot.blue{fill:var(--data-focus);background:var(--data-focus)}
 .hg-node.hg-green .hg-node-fill,.hg-dot.green{fill:var(--data-supported);background:var(--data-supported)}
@@ -124,7 +123,7 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 
 /* Interaction uses the same blue family. A lighter ink tone preserves
    text contrast on dark surfaces; it is not a new categorical color. */
-:root{--ui-brand-solid:var(--palette-blue);--ui-brand-solid-hover:color-mix(in srgb,var(--palette-blue),#000 10%);--ui-brand:var(--palette-blue);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--ui-fg) 16%);--ui-on-brand:var(--palette-white);--ui-focus:var(--ui-brand)}
+:root{--ui-brand-solid:var(--palette-blue);--ui-brand-solid-hover:color-mix(in srgb,var(--palette-blue),#000 10%);--ui-brand:color-mix(in srgb,var(--palette-blue),#000 29%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--ui-fg) 16%);--ui-on-brand:#101010;--ui-focus:var(--ui-brand)}
 :root[data-theme=dark]{--ui-brand:color-mix(in srgb,var(--palette-blue),var(--palette-white) 36%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--palette-white) 54%)}
 .button.primary,.topbar .button.primary,.welcome .button.primary{color:var(--ui-on-brand);background:var(--ui-brand-solid);border-color:var(--ui-brand-solid)}
 .button.primary:hover,.topbar .button.primary:hover,.welcome .button.primary:hover{color:var(--ui-on-brand);background:var(--ui-brand-solid-hover);border-color:var(--ui-brand-solid-hover)}
@@ -163,3 +162,14 @@ details[open]>summary>.ds-disclosure{transform:rotate(90deg);color:var(--ui-bran
 .wheel-current>svg.ds-icon{transform:none}
 
 @media (min-width:376px) and (max-width:395px){.topbar{gap:7px}.topbar-right{gap:3px!important}.section-menu-toggle{gap:2px}}
+
+@media (min-width:910px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);column-gap:12px}
+ .topbar .wordmark{justify-self:start}
+ .topbar .topbar-right{justify-self:end}
+}
+@media (min-width:910px) and (max-width:1230px){
+ .topbar .top-shortcuts a:nth-last-child(-n+2){display:none}
+}
+
+@media (min-width:801px) and (max-width:909px){.top-shortcuts{display:none}}

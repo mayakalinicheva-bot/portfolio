@@ -78,7 +78,9 @@ window.SectionWheel=(()=>{
       let settling=false,ax=Infinity,bx=-Infinity,ay=Infinity,by=-Infinity;const rendered=[];
       pts.forEach(({x,y,z,s},i)=>{const card=tiles[i],st=springs[i],px=ox+x*fit,py=oy+y*fit,dx=st.x===null?0:px-st.x,dy=st.y===null?0:py-st.y;st.x=px;st.y=py;
         const len=Math.hypot(dx,dy),speed=dt>0?len/(Math.max(1,width)*dt):0;
-        const amp=!reduced&&dt>0?.205*(1-Math.exp(-Math.max(0,speed-.007)*3.25)):0,inv=len>1e-5?1/(len*len):0;
+        // Limit deformation on distant plates so their small labels remain legible.
+        const stretchLimit=.12+.085*clamp(s*fit,0,1);
+        const amp=!reduced&&dt>0?stretchLimit*(1-Math.exp(-Math.max(0,speed-.007)*3.25)):0,inv=len>1e-5?1/(len*len):0;
         const ta=amp*(dx*dx-dy*dy)*inv,tb=amp*2*dx*dy*inv;
         if(!reduced&&dt>0){[st.a,st.u]=spring(st.a,st.u,ta,dt);[st.b,st.v]=spring(st.b,st.v,tb,dt);[st.r,st.rv]=spring(st.r,st.rv,len?amp*dx/len:0,dt);[st.h,st.hv]=spring(st.h,st.hv,len?amp*dy/len:0,dt)}
         const stretch=Math.min(.205,Math.hypot(st.a,st.b));if(stretch>.0002||Math.hypot(st.u,st.v)>.002)settling=true;
@@ -117,9 +119,9 @@ window.SectionWheel=(()=>{
       let moving=false;
       if(phaseGoal!==null){[phase,phaseVelocity]=spring(phase,phaseVelocity,phaseGoal,dt);if(Math.abs(phase-phaseGoal)<.001&&Math.abs(phaseVelocity)<.005){phase=phaseGoal;phaseGoal=null;phaseVelocity=0}moving=true}
       else if(!reduced&&!userPaused){const beat=Math.cos(phase*2*Math.PI/total*2);phase-=dt*((11.8+.95*beat)/360)*total;moving=true}
-      if(!reduced&&Math.abs(spinKick)>.003){phase+=spinKick*dt;spinKick*=Math.exp(-dt/.145);moving=true}else spinKick=0;
+      if(!reduced&&Math.abs(spinKick)>.003){phase+=spinKick*.145*(-Math.expm1(-dt/.145));spinKick*=Math.exp(-dt/.145);moving=true}else spinKick=0;
       if(restoring){let a=2*Math.acos(clamp(Math.abs(q[3]),0,1));if(a<.001||reduced){q=identity();restoring=false}else q=mul(axis(q.slice(0,3),-(q[3]>=0?1:-1)*a*(1-Math.exp(-dt*12))),q);moving=true}
-      else if(!touches.size&&!reduced){const v=Math.hypot(...angular);if(v>.012){q=mul(axis(angular,v*dt),q);angular=times(angular,Math.exp(-dt/.29));moving=true}else angular=[0,0,0]}
+      else if(!touches.size&&!reduced){const v=Math.hypot(...angular);if(v>.012){q=mul(axis(angular,v*.29*(-Math.expm1(-dt/.29))),q);angular=times(angular,Math.exp(-dt/.29));moving=true}else angular=[0,0,0]}
       if(paint(dt)||moving||touches.size||dirty)wake();else last=0;
     }
     function redraw(){
@@ -139,7 +141,7 @@ window.SectionWheel=(()=>{
       if(v){restoring=false;angular=[0,0,0];q=mul(axis(v,Math.PI/12),q);if(reduced)paint();else wake()}else if(k==='r'||k==='к')resetPose();else if(['ArrowRight','ArrowDown'].includes(e.key))select(1);else if(['ArrowLeft','ArrowUp'].includes(e.key))select(-1);else if(e.key==='Home')select(0,0);else if(e.key==='End')select(0,total-1);else if(e.key==='Enter')front.click();else return;e.preventDefault()});
     function ball(x,y){const rr=Math.max(40,Math.min(width,height)*.49),a=(x-rect.left-width/2)/rr,b=(y-rect.top-height/2)/rr,d=a*a+b*b;return unit([a,b,d<.5?Math.sqrt(1-d):.5/Math.sqrt(d)])}
     const twist=(x,y)=>Math.atan2(y-(rect.top+height/2),x-(rect.left+width/2));
-    function impulse(d,dt){q=mul(d,q);const a=2*Math.acos(clamp(d[3],-1,1));if(a>1e-5){const v=times(unit(d.slice(0,3)),Math.min(3.4,a/Math.max(.008,dt)));angular=add(times(angular,.38),times(v,.62))}
+    function impulse(d,dt){q=mul(d,q);const a=2*Math.acos(clamp(d[3],-1,1));if(a>1e-5){const v=times(unit(d.slice(0,3)),Math.min(3.4,a/Math.max(.008,dt)));const gain=-Math.expm1(-clamp(dt,.001,.1)/.018);angular=add(times(angular,1-gain),times(v,gain))}
       dirty=true;if(reduced)paint();else wake();}
     function capture(id){try{if(!stage.hasPointerCapture(id))stage.setPointerCapture(id)}catch{}}
     on(stage,'pointerdown',e=>{clearTimeout(tapTimer);if(e.button!==0||touches.size>=2)return;rect=stage.getBoundingClientRect();restoring=false;angular=[0,0,0];if(!touches.size)blockedClick=false;
