@@ -126,3 +126,19 @@ a,button,input,textarea,select,summary{scroll-margin-block:calc(var(--p-global) 
 .qa-page>.heading h1{font:400 var(--ed-display)/1 var(--ed-face);letter-spacing:-.02em;color:var(--ed-ink);text-wrap:balance}
 .qa-page .qa-intro h2{font:400 var(--ed-h2)/1.2 var(--ed-face);letter-spacing:-.02em;color:var(--ed-ink)}
 .qa-page .qa-intro p{font:400 16px/1.65 var(--ed-face);color:var(--ed-ink);max-width:720px}
+
+/* Section orbit: a single painter and a persistent, split editorial lockup.
+   Links are genuine anchors, including when a native context menu is used. */
+.section-wheel.spatial{max-width:none}
+.section-wheel.spatial .wheel-stage{isolation:isolate;overflow:clip;mask:none;perspective:none}
+.section-wheel.spatial .wheel-stage .wheel-brand{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:max-content;text-align:left;pointer-events:none;color:var(--ui-fg);font:500 clamp(20px,4.0vw,63px)/.93 var(--ed-face);letter-spacing:-.06em}
+.section-wheel.spatial .wheel-brand span{display:block}
+.section-wheel.spatial .wheel-brand span:first-child{font-size:.64em;letter-spacing:-.045em;margin-bottom:.09em}
+.section-wheel.spatial .wheel-surface,.section-wheel.spatial .wheel-frame{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;text-decoration:none;background:transparent;display:block}
+.section-wheel.spatial .wheel-surface{touch-action:pan-y pinch-zoom;cursor:grab}
+.section-wheel.spatial .wheel-surface[href]{cursor:pointer}
+.section-wheel.spatial .is-dragging .wheel-surface{cursor:grabbing}
+.section-wheel.spatial .wheel-routes:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.section-wheel.spatial .wheel-routes:focus-within,.section-wheel.spatial.no-canvas .wheel-routes{display:flex;flex-flow:row wrap;gap:.5rem 1rem;padding:1rem 0;position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+.section-wheel.spatial .wheel-route{color:var(--ui-fg);text-decoration:underline;text-underline-offset:.2em}
+.section-wheel.spatial.no-canvas .wheel-stage,.section-wheel.spatial.no-canvas .wheel-console{display:none}

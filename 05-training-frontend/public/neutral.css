@@ -68,7 +68,7 @@ a{color:inherit}button,input,textarea,select{color:var(--ui-fg)}input::placehold
 .chip:hover,.role-button:hover,.text-link:hover,.related-link:hover{color:var(--ui-fg);text-decoration:underline;text-underline-offset:4px}
 .metrics .metric.card,.metrics .metric.card+.metric.card{color:var(--ui-fg);background:transparent}.metrics .metric.card:hover{background:var(--ui-surface)}
 .board-column{border-top:1px solid var(--ui-line)}.idea-card,.resource-row,.priority-card{border:0;border-bottom:1px solid var(--ui-line);box-shadow:none;background:none}
-.info-banner,.archive-banner,.source-info,.interview-integrity,.interview-summary,.source-edition,.research-save-note,.crud-note,.dialog-note,.qa-page .qa-risk,.qa-page .qa-quote,.status,.summarydata div{color:var(--ui-muted);background:transparent;border:0;border-left:2px solid var(--ui-line);border-radius:0;box-shadow:none}
+.info-banner,.archive-banner,.source-info,.interview-integrity,.interview-summary,.source-edition,.research-save-note,.crud-note,.dialog-note,.qa-page .qa-risk,.qa-page .qa-quote,.status,.summarydata div{color:var(--ui-muted);background:transparent;border:0;border-radius:0;box-shadow:none}
 .editor-paper,.research-plan-paper,.detail-aside .aside-section,.form-grid,.table-wrap,.document-reader,.qa-page,.qa-section,.qa-page .qa-pattern-panel,.qa-evidence-notes,.qa-pipeline,.report-cover,.markdown-editor{color:var(--ui-fg);background:var(--ui-canvas)}
 .qa-page .qa-pattern summary,.qa-page .qa-pattern[open] summary{border:0;border-top:1px solid var(--ui-line);background:var(--ui-canvas);box-shadow:none}
 .qa-page .qa-pattern[open] summary{border-top-color:var(--ui-fg)}.qa-page .qa-pattern summary :is(b,.qa-pattern-id,.qa-folder-meta){color:var(--ui-fg)}
@@ -101,7 +101,7 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 :root{--palette-blue:#0088FF;--palette-green:#34C759;--palette-amber:#FF8D28;--palette-red:#FF383C;--palette-slate:#8E8E93;--palette-violet:#CB30E0;--palette-white:#fff;
  --data-focus:var(--palette-blue);--data-supported:var(--palette-green);--data-partial:var(--palette-amber);--data-risk:var(--palette-red);--data-open:var(--palette-slate);--data-shared:var(--palette-violet);
  --flow-a:var(--palette-blue);--flow-b:var(--palette-violet);--flow-c:var(--palette-green);--flow-d:var(--palette-amber);--flow-e:var(--palette-red);--flow-f:var(--palette-slate);--flow-fibre:var(--ui-canvas)}
-#saveStatus,#saveError,#storageDescription{color:var(--ui-feedback)}#saveError:not([hidden]){background:var(--ui-surface);border:0;border-left:2px solid var(--ui-feedback);border-radius:0}#toast{background:var(--ui-feedback);color:var(--ui-on-active)}
+#saveStatus,#saveError,#storageDescription{color:var(--ui-feedback)}#saveError:not([hidden]){background:var(--ui-surface);border:0;border-radius:0}#toast{background:var(--ui-feedback);color:var(--ui-on-active)}
 .hg-node.hg-blue .hg-node-fill,.hg-dot.blue{fill:var(--data-focus);background:var(--data-focus)}
 .hg-node.hg-green .hg-node-fill,.hg-dot.green{fill:var(--data-supported);background:var(--data-supported)}
 .hg-node.hg-yellow .hg-node-fill,.hg-dot.yellow,.hg-dot.survey{fill:var(--data-partial);background:var(--data-partial)}
@@ -123,7 +123,7 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 
 /* Interaction uses the same blue family. A lighter ink tone preserves
    text contrast on dark surfaces; it is not a new categorical color. */
-:root{--ui-brand-solid:var(--palette-blue);--ui-brand-solid-hover:color-mix(in srgb,var(--palette-blue),#000 10%);--ui-brand:color-mix(in srgb,var(--palette-blue),#000 29%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--ui-fg) 16%);--ui-on-brand:#101010;--ui-focus:var(--ui-brand)}
+:root{--ui-brand-solid:var(--palette-blue);--ui-brand-solid-hover:color-mix(in srgb,var(--palette-blue),#000 10%);--ui-brand:color-mix(in srgb,var(--palette-blue),#000 29%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--ui-fg) 16%);--ui-on-brand:var(--palette-white);--ui-focus:var(--ui-brand)}
 :root[data-theme=dark]{--ui-brand:color-mix(in srgb,var(--palette-blue),var(--palette-white) 36%);--ui-brand-hover:color-mix(in srgb,var(--palette-blue),var(--palette-white) 54%)}
 .button.primary,.topbar .button.primary,.welcome .button.primary{color:var(--ui-on-brand);background:var(--ui-brand-solid);border-color:var(--ui-brand-solid)}
 .button.primary:hover,.topbar .button.primary:hover,.welcome .button.primary:hover{color:var(--ui-on-brand);background:var(--ui-brand-solid-hover);border-color:var(--ui-brand-solid-hover)}
@@ -132,7 +132,7 @@ table th{background:var(--ui-surface);color:var(--ui-fg)}table td{color:var(--ui
 .content .text-link:hover,.content .document-reader a:hover,.report-nav .back:hover,.hg-detail .hg-card-scroll a:hover{color:var(--ui-brand-hover);text-decoration:underline;text-underline-offset:3px}
 .wheel-plate.is-current:after{content:"";position:absolute;inset:auto 0 0;height:max(2px,calc(var(--plate-w)*.018));background:var(--ui-brand)}
 .wheel-current .wheel-index,.wheel-current>svg,.wheel-play:not(:disabled):hover,.actions button[aria-pressed=true]{color:var(--ui-brand)}
-#searchResults .search-result[aria-selected=true]{outline:1px solid var(--ui-brand);outline-offset:-1px;box-shadow:inset 3px 0 var(--ui-brand)}
+#searchResults .search-result[aria-selected=true]{outline:1px solid var(--ui-brand);outline-offset:-1px;box-shadow:none}
 #searchResults .search-result[aria-selected=true] strong{color:var(--ui-brand)}
 
 /* One neutral outline system. Optical sizes do not change a control's hit box. */

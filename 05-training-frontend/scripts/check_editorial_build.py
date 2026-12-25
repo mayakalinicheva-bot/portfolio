@@ -17,7 +17,7 @@ assert 'var(--ui-canvas)' in (root/"neutral.css").read_text()
 def same(rel):
     a, b = root / rel, bundle / rel
     assert a.is_file() and b.is_file() and a.read_bytes() == b.read_bytes(), rel
-for f in ["index.html","styles.css","apple-polish.css","type.css","editorial.css","neutral.css","theme.js","section-wheel.js","workspace.js","model.js","hypotheses-graph.js","locale.js"]:
+for f in ["index.html","views.css","search.css","search.js","navigation.js","styles.css","apple-polish.css","type.css","editorial.css","neutral.css","theme.js","section-wheel.js","workspace.js","model.js","hypotheses-graph.js","locale.js"]:
     same(f)
 for parent in ("assets/type","assets/quant"):
     for path in (root / parent).iterdir():

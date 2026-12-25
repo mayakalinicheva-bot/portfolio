@@ -69,10 +69,10 @@ main#top {
 #top .figure [data-i="3"],#top .figure [data-axis=l][data-k="3"]{--series:var(--series-3)}
 #top .figure [data-i="4"],#top .figure [data-axis=l][data-k="4"]{--series:var(--series-4)}
 #top .figure [data-i="5"],#top .figure [data-axis=l][data-k="5"]{--series:var(--series-5)}
-#top .chart .band{fill:var(--series,var(--series-5));opacity:.9}
+#top .chart .band{fill:var(--series,var(--series-5));opacity:1}
 #top .chart .node[data-axis=l]>rect{fill:var(--series,var(--series-5))}
 #top .chart .node[data-axis=r]>rect{fill:var(--q-destination)}
-#top .chart .band.on,#top .chart .band.probe{opacity:.94}
+#top .chart .band.on,#top .chart .band.probe{opacity:1}
 #top .chart .band.dim,#top .chart .band.probe-dim{opacity:.12}
 #top .chart .node.dim,#top .chart .node.probe-dim{opacity:.34}
 #top .chart .band[aria-pressed=true],#top .chart .band:focus-visible{opacity:1;stroke:var(--ui-fg);stroke-width:1.4;paint-order:stroke;outline:none}
@@ -147,3 +147,46 @@ main#top{width:100%;margin-inline:auto;padding-inline:var(--ed-pad);padding-bloc
 #top details[open]>.report-disclosure-label>.ds-icon:last-child{transform:rotate(90deg);color:var(--ui-brand)}
 #top .figure .actions .units[aria-pressed=true]>.ds-icon{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){#top .report-disclosure-label>.ds-icon:last-child{transition:none}}
+
+/* One editorial axis for both languages. These are page sections, not
+   centered hero cards. Keep the two data columns inside a wide figure;
+   scrolling is reserved for an actual diagram/table wider than the screen. */
+#top .report-nav .back{margin-inline-end:auto}
+#top>.eyebrow,#top>h1,#top>.lead,
+#top .panel>.tag,#top .panel>h2,#top .panel>.lead{
+  text-align:start;margin-inline:0;padding-inline:0
+}
+#top .panel>.tag{display:block}
+#top .summarydata,#top .method{margin-inline:0;max-width:none}
+#top .summarydata div{
+  display:block;min-height:0;border:0;border-block-start:1px solid var(--ui-line);
+  border-radius:0;text-align:start;padding:.8rem 0 0;background:transparent
+}
+#top .summarydata strong{display:block;text-align:start}
+#top .method,.panel>.verdict{margin-inline:0;padding-inline:0}
+#top .method h3{margin:.35rem 0 .7rem}
+#top .figure .wrap{border:0;border-radius:0;box-shadow:none}
+#top .figure .reads{max-width:none}
+#top .panel>.verdict{border:0;padding-inline:0;background:transparent}
+#top .verdict>div{min-width:0}
+#top .chart .axis{font-size:11.5px}
+#top .chart .node text{font-size:13px}
+
+/* Links follow the same reading order as the six sections. Codes are a
+   quiet second tier; the entire compact row is a real anchor, including
+   its keyboard indication. No heavyweight tile or hover layout shift. */
+#top nav.toc{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1.5rem,4vw,4rem)}
+#top nav.toc a{
+  display:flex;flex-flow:column nowrap;justify-content:flex-start;align-items:flex-start;
+  box-sizing:border-box;min-height:44px;min-width:0;
+  gap:.25rem;padding:.8rem 0 1.15rem;border:0;border-block-start:1px solid var(--ui-line);
+  border-radius:0;background:transparent;color:var(--ui-fg);
+  text-align:start;overflow-wrap:normal;word-break:normal;hyphens:auto;
+  font:500 1.05rem/1.35 var(--ed-face);letter-spacing:-.012em;
+  text-decoration:none
+}
+#top nav.toc a small{font:400 .78rem/1.35 var(--ed-face);color:var(--ui-muted);white-space:nowrap;letter-spacing:.025em}
+#top nav.toc a:is(:hover,:focus-visible){background:transparent;color:var(--ui-brand);text-decoration:underline;text-underline-offset:.18em}
+#top nav.toc a:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+@media(max-width:670px){#top nav.toc{grid-template-columns:minmax(0,1fr)}}
+@media print{#top .figure .wrap{overflow:visible}#top .summarydata div{break-inside:avoid}}

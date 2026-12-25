@@ -24,7 +24,7 @@
 #globalSearchPanel[data-mode=quick] #searchResults small{display:none}
 /* Keyboard selection is an address for Enter. Merely pointing somewhere else
    must not create a second visually identical selected row. */
-#globalSearchPanel #searchResults .search-result[aria-selected=true]{background:var(--ui-surface);box-shadow:inset 2px 0 0 var(--ui-brand);outline:0;color:var(--ui-fg)}
+#globalSearchPanel #searchResults .search-result[aria-selected=true]{background:var(--ui-surface);box-shadow:none;outline:0;color:var(--ui-fg)}
 #globalSearchPanel #searchResults .search-result:hover:not([aria-selected=true]){background:transparent;color:var(--ui-brand)}
 #globalSearchPanel #searchResults .search-result:hover:not([aria-selected=true]) strong{text-decoration:underline;text-underline-offset:.2em}
 #globalSearchPanel .search-panel-line{position:relative}
